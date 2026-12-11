@@ -989,6 +989,14 @@ const handleToggleMute = () => {
         <span class="colophon-copy mono-font">
           © {{ new Date().getFullYear() }} • {{ profile.name }} — تهران، ایران
         </span>
+        <button
+          type="button"
+          class="colophon-top-link"
+          @click="scrollToTop"
+          aria-label="بازگشت به بالای صفحه"
+        >
+          ↑ بازگشت به بالا
+        </button>
       </div>
     </footer>
 
@@ -2177,8 +2185,25 @@ const handleToggleMute = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
   font-size: 0.8rem;
   color: var(--text-soft);
+}
+
+.colophon-top-link {
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.colophon-top-link:hover {
+  color: var(--neon);
 }
 
 /* ─── GALLERY BADGE ─── */

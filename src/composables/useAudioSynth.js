@@ -96,6 +96,45 @@ const playThemeChirp = () => {
   }
 };
 
+const playPenStroke = () => {
+  if (isMuted.value) return;
+  try {
+    const ctx = getAudioContext();
+    const duration = 0.24;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      // Soft filtered paper-grain envelope
+      const env = Math.sin((i / bufferSize) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1600, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2600, ctx.currentTime + duration);
+    filter.Q.value = 3.2;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.014, ctx.currentTime + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0005, ctx.currentTime + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    noise.start();
+    noise.stop(ctx.currentTime + duration);
+  } catch (e) {
+    // Ignore audio context autoplay restrictions
+  }
+};
+
 export function useAudioSynth() {
   return {
     isMuted,
@@ -103,5 +142,6 @@ export function useAudioSynth() {
     playClick,
     playKey,
     playThemeChirp,
+    playPenStroke,
   };
 }
