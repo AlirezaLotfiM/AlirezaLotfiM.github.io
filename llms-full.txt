@@ -1,0 +1,61 @@
+# Alireza Lotfi (علیرضا لطفی مقدم) — Extended Technical Profile
+
+> Detailed technical context for Alireza Lotfi Moghaddam (Damoon), Software Engineer specializing in C#, .NET, ASP.NET Core, WPF desktop software, SQL Server, queue management systems, and hardware integration.
+
+Canonical URL: https://alirezalotfimoghaddam.ir/
+
+---
+
+## 1. Identity & Contact
+
+- **Name**: Alireza Lotfi Moghaddam (علیرضا لطفی مقدم / علیرضا لطفی)
+- **Alias**: Damoon
+- **Role**: Software Engineer (.NET & Backend)
+- **Education**: M.Sc. in Computer Engineering (Software), Iran University of Science and Technology (IUST), Tehran (GPA: 17.28/20)
+- **Location**: Tehran, Iran
+- **Email**: hi@alirz.ir
+- **Website**: https://alirezalotfimoghaddam.ir/
+- **GitHub**: https://github.com/AlirezaLotfiM
+- **LinkedIn**: https://linkedin.com/in/alireza-lotfi-moghaddam-378a8018a
+- **Telegram**: https://t.me/DAMOON_X (@DAMOON_X)
+- **Resume**: https://alirezalotfimoghaddam.ir/resume/ (Printable Web CV) | https://alirezalotfimoghaddam.ir/MyResume.pdf (PDF)
+
+---
+
+## 2. Realistic Project Architecture & Scope
+
+### 2.1 Banking Branch Queue Management System (`legacy-queue-systems`)
+- **Organization**: Nedapardaz Informatics (2021 — Present)
+- **Deployment Model**: **On-Premise / Per-Branch Standalone Installation**. Each bank branch operates its own local server, SQL Server instance, touch kiosk, teller stations, TV display, and hardware control unit on the branch LAN (not a centralized single national database).Scope is strictly **queue management and ticketing** (not core banking or general branch automation).
+- **Key Components**:
+  - *Touch Kiosk (WPF)*: Service selection, ticket generation, and ESC/POS thermal receipt printing.
+  - *Hardware Bridge (Serial / RS-485)*: Interfacing with physical counter button stands and hardware control units.
+  - *Teller Client*: Calling next ticket, transferring tickets across counters, and managing service priorities.
+  - *Hall TV & Audio Caller*: Visual display and voice announcement of called ticket numbers.
+  - *Database*: Local Microsoft SQL Server per branch, plus integration support for remote reservation services.
+
+### 2.2 Biodaru Plasma Center QMS & Biometric Verification (`biodaru-qms`)
+- **Organization**: Biodaru Plasma Donation Centers (Spring 2024 — Present)
+- **Architecture**: ASP.NET Core backend + SignalR real-time hubs + Vue.js 3 web client + local WPF hardware agent (`127.0.0.1`) communicating with Suprema fingerprint scanners (compact binary template matching instead of storing raw Base64 images) and WIA document scanners across a structured 9-stage donor queue workflow.
+
+### 2.3 Nava Music Player (`nava-music-player`)
+- **Type**: Personal cross-platform app built with Flutter / Dart and AI-assisted development workflows.
+- **Platforms**: Android (published on Cafe Bazaar & Myket as `com.damoon.nava.music`) and Windows desktop.
+- **Features**: Background playback via `JustAudio` & `AudioService`, time-synced lyrics, local library organization, and OLED/custom themes.
+
+### 2.4 Biodaru Employee Training & Online Exam Platform (`biodaroo-training-suite`)
+- **Stack**: ASP.NET Core WebAPI, Vue.js, SQL Server.
+- **Scope**: Internal platform for employee course management, timed online exams, automatic grading, and training records.
+
+### 2.5 NeuroFlow Async Messaging Prototype (`neuroflow-platform`)
+- **Type**: Personal study and R&D prototype (non-commercial).
+- **Focus**: Practicing asynchronous background processing with ASP.NET WebAPI, RabbitMQ worker queues, .NET Worker Services, and Redis state caching.
+
+---
+
+## 3. Public JSON Endpoints
+
+- `https://alirezalotfimoghaddam.ir/dynamicData/profile.json`
+- `https://alirezalotfimoghaddam.ir/dynamicData/projects.json`
+- `https://alirezalotfimoghaddam.ir/dynamicData/experience.json`
+- `https://alirezalotfimoghaddam.ir/dynamicData/skills.json`
