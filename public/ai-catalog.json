@@ -1,12 +1,12 @@
 {
   "$schema": "https://agenticresourcediscovery.org/schemas/v1/ai-catalog.json",
-  "version": "1.0.0",
-  "name": "Alireza Lotfi Portfolio & Systems Catalog",
-  "description": "Agentic Resource Discovery (ARD) catalog manifest for Alireza Lotfi (Software Engineer). Exposes structured endpoints, technical documents, and project catalogs for AI agents and autonomous crawlers.",
+  "version": "1.1.0",
+  "name": "Alireza Lotfi Moghaddam — Portfolio Catalog",
+  "description": "Structured metadata and public JSON endpoints for Alireza Lotfi Moghaddam, Software Engineer (.NET, ASP.NET Core, WPF, SQL Server, Hardware Integration).",
   "canonicalUrl": "https://alirezalotfimoghaddam.ir/",
   "provider": {
-    "name": "Alireza Lotfi (علیرضا لطفی مقدم)",
-    "role": "Senior Software Engineer & .NET Specialist",
+    "name": "Alireza Lotfi Moghaddam (علیرضا لطفی مقدم)",
+    "role": "Software Engineer (.NET & Backend)",
     "url": "https://alirezalotfimoghaddam.ir/",
     "email": "hi@alirz.ir",
     "github": "https://github.com/AlirezaLotfiM",
@@ -16,6 +16,7 @@
   "documentation": {
     "llms_txt": "https://alirezalotfimoghaddam.ir/llms.txt",
     "llms_full_txt": "https://alirezalotfimoghaddam.ir/llms-full.txt",
+    "resume_html": "https://alirezalotfimoghaddam.ir/resume/",
     "resume_pdf": "https://alirezalotfimoghaddam.ir/MyResume.pdf"
   },
   "endpoints": [
@@ -23,38 +24,32 @@
       "name": "Profile Endpoint",
       "url": "https://alirezalotfimoghaddam.ir/dynamicData/profile.json",
       "contentType": "application/json",
-      "description": "Basic profile attributes, contact info, bio, and operational focus."
+      "description": "Profile summary, contact links, and core engineering focus."
     },
     {
       "name": "Projects Endpoint",
       "url": "https://alirezalotfimoghaddam.ir/dynamicData/projects.json",
       "contentType": "application/json",
-      "description": "Detailed project catalog with architecture layers, technologies, and store links."
+      "description": "Catalog of operational and R&D software projects."
     },
     {
       "name": "Experience Endpoint",
       "url": "https://alirezalotfimoghaddam.ir/dynamicData/experience.json",
       "contentType": "application/json",
-      "description": "Enterprise career chronology including 5+ years at Nedapardaz Informatics and Biodaru."
+      "description": "Work history at Nedapardaz Informatics and Biodaru."
     },
     {
       "name": "Skills Endpoint",
       "url": "https://alirezalotfimoghaddam.ir/dynamicData/skills.json",
       "contentType": "application/json",
-      "description": "Competence matrix with proficiency ratings across .NET, SQL, and distributed technologies."
-    },
-    {
-      "name": "Tech Stack Endpoint",
-      "url": "https://alirezalotfimoghaddam.ir/dynamicData/techStack.json",
-      "contentType": "application/json",
-      "description": "Categorized technology dictionary with visual tokens and metadata."
+      "description": "Technical skills across .NET, desktop hardware integration, SQL Server, and web development."
     }
   ],
   "capabilities": [
-    "Software Engineering (.NET, C#, WPF)",
-    "Distributed Queue Architectures",
-    "Hardware & Biometric Interfacing",
-    "Real-Time WebSockets (SignalR)",
-    "AI-Augmented Engineering (Vibe Coding)"
+    "C# & .NET Software Development",
+    "ASP.NET Core REST APIs & SignalR",
+    "WPF Desktop & Hardware Interfacing (RS-485, ESC/POS, Suprema Biometrics)",
+    "SQL Server Database Design & Query Optimization",
+    "Vue.js 3 & Cross-Platform App Prototyping"
   ]
 }

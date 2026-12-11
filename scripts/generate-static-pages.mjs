@@ -1,26 +1,37 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  profileData,
+  flagshipProjects,
+  allProjects,
+  workExperiences,
+  skillDomains,
+  skillsJsonList,
+  educationList,
+} from "../src/data/portfolioData.js";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(projectRoot, "dist");
-const dataDir = path.join(projectRoot, "public", "dynamicData");
+const publicDir = path.join(projectRoot, "public");
 const siteUrl = "https://alirezalotfimoghaddam.ir";
+const todayIso = new Date().toISOString().slice(0, 10);
 
-const [template, profile, projects, notes, experience, interests, roadmap] =
+// 1. Keep public/dynamicData & dist/dynamicData synced with portfolioData.js
+async function syncJsonEndpoints(baseDir) {
+  const targetDir = path.join(baseDir, "dynamicData");
+  await mkdir(targetDir, { recursive: true });
   await Promise.all([
-    readFile(path.join(distDir, "index.html"), "utf8"),
-    readJson("profile.json"),
-    readJson("projects.json"),
-    readJson("notes.json"),
-    readJson("experience.json"),
-    readJson("interests.json"),
-    readJson("roadmap.json"),
+    writeFile(path.join(targetDir, "profile.json"), JSON.stringify(profileData, null, 2), "utf8"),
+    writeFile(path.join(targetDir, "projects.json"), JSON.stringify(allProjects, null, 2), "utf8"),
+    writeFile(path.join(targetDir, "experience.json"), JSON.stringify(workExperiences, null, 2), "utf8"),
+    writeFile(path.join(targetDir, "skills.json"), JSON.stringify(skillsJsonList, null, 2), "utf8"),
   ]);
-
-function readJson(fileName) {
-  return readFile(path.join(dataDir, fileName), "utf8").then(JSON.parse);
 }
+
+await Promise.all([syncJsonEndpoints(publicDir), syncJsonEndpoints(distDir)]);
+
+const template = await readFile(path.join(distDir, "index.html"), "utf8");
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -29,27 +40,6 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
-}
-
-function plainText(value) {
-  return String(value ?? "")
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/[`*_>#\[\]()!-]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function slugify(value) {
-  return String(value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function noteSlug(note) {
-  const legacySlug = note.html_url?.split("#").pop()?.split("/").filter(Boolean).pop();
-  return note.slug || legacySlug || slugify(note.title);
 }
 
 function routeUrl(routePath) {
@@ -65,15 +55,21 @@ function personSchema() {
     "@type": "Person",
     "@id": `${siteUrl}/#person`,
     name: "Alireza Lotfi Moghaddam",
-    alternateName: ["علیرضا لطفی", "Alireza Lotfi", "علیرضا لطفی مقدم", "Alireza Lotfi Moghaddam", "Damoon"],
+    alternateName: [
+      "علیرضا لطفی",
+      "Alireza Lotfi",
+      "علیرضا لطفی مقدم",
+      "Alireza Lotfi Moghaddam",
+      "Damoon",
+    ],
     url: siteUrl,
     image: `${siteUrl}/Damoon-d.jpg`,
     jobTitle: "Software Engineer",
-    email: profile.contact?.email,
+    email: profileData.contact.email,
     sameAs: [
-      `https://github.com/${profile.githubUser}`,
-      profile.contact?.linkedin,
-      profile.contact?.telegramUrl,
+      profileData.contact.githubUrl,
+      profileData.contact.linkedin,
+      profileData.contact.telegramUrl,
     ].filter(Boolean),
     knowsAbout: [
       "C#",
@@ -81,9 +77,9 @@ function personSchema() {
       "ASP.NET Core",
       "WPF",
       "SQL Server",
-      "Distributed Systems",
-      "API Design",
-      "Vue.js",
+      "SignalR",
+      "Hardware Interfacing",
+      "Queue Management Systems",
     ],
   };
 }
@@ -93,40 +89,40 @@ function renderPage({ routePath, title, description, content, type = "website", 
   let html = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
     .replace(
-      /<meta name="description"[^>]*>/,
-      `<meta name="description" content="${escapeHtml(description)}" />`,
+      /<meta\s+name="description"[\s\S]*?\/>/,
+      `<meta name="description" content="${escapeHtml(description)}" />`
     )
     .replace(
       /<link rel="canonical"[^>]*>/,
-      `<link rel="canonical" href="${canonical}" />`,
+      `<link rel="canonical" href="${canonical}" />`
     )
     .replace(
       /<meta property="og:type"[^>]*>/,
-      `<meta property="og:type" content="${type}" />`,
+      `<meta property="og:type" content="${type}" />`
     )
     .replace(
       /<meta property="og:url"[^>]*>/,
-      `<meta property="og:url" content="${canonical}" />`,
+      `<meta property="og:url" content="${canonical}" />`
     )
     .replace(
-      /<meta property="og:title"[^>]*>/,
-      `<meta property="og:title" content="${escapeHtml(title)}" />`,
+      /<meta\s+property="og:title"[\s\S]*?\/>/,
+      `<meta property="og:title" content="${escapeHtml(title)}" />`
     )
     .replace(
-      /<meta property="og:description"[^>]*>/,
-      `<meta property="og:description" content="${escapeHtml(description)}" />`,
+      /<meta\s+property="og:description"[\s\S]*?\/>/,
+      `<meta property="og:description" content="${escapeHtml(description)}" />`
     )
     .replace(
-      /<meta name="twitter:title"[^>]*>/,
-      `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+      /<meta\s+name="twitter:title"[\s\S]*?\/>/,
+      `<meta name="twitter:title" content="${escapeHtml(title)}" />`
     )
     .replace(
-      /<meta name="twitter:description"[^>]*>/,
-      `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+      /<meta\s+name="twitter:description"[\s\S]*?\/>/,
+      `<meta name="twitter:description" content="${escapeHtml(description)}" />`
     )
     .replace(
       '<div id="app"></div>',
-      `<div id="app"><main class="static-seo-content">${content}</main></div>`,
+      `<div id="app"><div class="static-seo-content">${content}</div></div>`
     );
 
   if (schema) {
@@ -136,428 +132,279 @@ function renderPage({ routePath, title, description, content, type = "website", 
   return html;
 }
 
-async function writeRoute(routePath, page) {
+const sitemapEntries = [];
+
+async function writeRoute({
+  routePath,
+  title,
+  description,
+  content,
+  type = "website",
+  schema,
+  lastmod = todayIso,
+  changefreq = "monthly",
+  priority = "0.8",
+}) {
   const relativePath = routePath === "/" ? "" : routePath.replace(/^\/|\/$/g, "");
   const routeDirectory = path.join(distDir, relativePath);
   await mkdir(routeDirectory, { recursive: true });
-  await writeFile(path.join(routeDirectory, "index.html"), page);
+  const page = renderPage({ routePath, title, description, content, type, schema });
+  await writeFile(path.join(routeDirectory, "index.html"), page, "utf8");
+  sitemapEntries.push({ loc: routeUrl(routePath), lastmod, changefreq, priority });
 }
 
-function pageHeader(eyebrow, title, intro) {
+function navLinksHtml() {
   return `
+    <nav aria-label="بخش‌های سایت">
+      <a href="/">صفحه اصلی</a> ·
+      <a href="/projects/">پروژه‌ها</a> ·
+      <a href="/experience/">سوابق شغلی</a> ·
+      <a href="/skills/">مهارت‌ها</a> ·
+      <a href="/resume/">رزومه</a>
+    </nav>
+  `;
+}
+
+// 1. Homepage (/)
+await writeRoute({
+  routePath: "/",
+  title: "علیرضا لطفی (لطفی مقدم) | Alireza Lotfi — Software Engineer",
+  description:
+    "پورتفولیوی علیرضا لطفی مقدم، مهندس نرم‌افزار با تمرکز بر C#، ASP.NET Core، WPF، سامانه‌های نوبت‌دهی و ارتباط با سخت‌افزار.",
+  priority: "1.0",
+  changefreq: "weekly",
+  content: `
     <header>
-      <p>${escapeHtml(eyebrow)}</p>
-      <h1>${escapeHtml(title)}</h1>
-      <p>${escapeHtml(intro)}</p>
+      <h1>${escapeHtml(profileData.name)} — ${escapeHtml(profileData.role)}</h1>
+      <p>${escapeHtml(profileData.heroHeadline)}</p>
+      <p>${escapeHtml(profileData.heroSubtext)}</p>
     </header>
-  `;
-}
-
-const homeDescription =
-  "مهندس نرم‌افزار متخصص در C#، ASP.NET Core، WPF، طراحی API و سیستم‌های توزیع‌شده.";
-const featuredProjects = projects.slice(0, 4);
-const homeContent = `
-  ${pageHeader("Software Engineer", profile.name, profile.bio)}
-  <nav aria-label="بخش‌های اصلی">
-    <a href="/projects/">پروژه‌ها</a>
-    <a href="/experience/">سوابق کاری</a>
-    <a href="/notes/">یادداشت‌ها</a>
-    <a href="/roadmap/">مسیر یادگیری</a>
-  </nav>
-  <section>
-    <h2>پروژه‌های منتخب</h2>
-    ${featuredProjects
-      .map(
-        (project) => `
-          <article>
-            <h3><a href="/projects/${escapeHtml(project.slug)}/">${escapeHtml(project.name)}</a></h3>
-            <p>${escapeHtml(project.description)}</p>
-          </article>
-        `,
-      )
-      .join("")}
-  </section>
-`;
-
-await writeRoute(
-  "/",
-  renderPage({
-    routePath: "/",
-    title: "علیرضا لطفی (لطفی مقدم) | Alireza Lotfi — Software Engineer",
-    description: homeDescription,
-    content: homeContent,
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "ProfilePage",
-      "@id": `${siteUrl}/#profile`,
-      url: siteUrl,
-      name: "پروفایل علیرضا لطفی (لطفی مقدم)",
-      mainEntity: personSchema(),
-    },
-  }),
-);
-
-const projectListContent = `
-  ${pageHeader("Selected Work", "پروژه‌ها", "مطالعات موردی پروژه‌های بک‌اند، دسکتاپ، بلادرنگ و سازمانی.")}
-  <section>
-    ${projects
-      .map(
-        (project) => `
-          <article>
-            <h2><a href="/projects/${escapeHtml(project.slug)}/">${escapeHtml(project.name)}</a></h2>
-            <p>${escapeHtml(project.description)}</p>
-            <p>${escapeHtml(project.stackLabel || project.language)}</p>
-          </article>
-        `,
-      )
-      .join("")}
-  </section>
-`;
-
-await writeRoute(
-  "/projects/",
-  renderPage({
-    routePath: "/projects/",
-    title: "پروژه‌ها | علیرضا لطفی مقدم",
-    description:
-      "مطالعات موردی پروژه‌های بک‌اند، دسکتاپ، بلادرنگ و سازمانی علیرضا لطفی مقدم.",
-    content: projectListContent,
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: "پروژه‌های علیرضا لطفی مقدم",
-      url: `${siteUrl}/projects/`,
-      author: personSchema(),
-    },
-  }),
-);
-
-for (const project of projects) {
-  const routePath = `/projects/${project.slug}/`;
-  const content = `
-    <article>
-      ${pageHeader(project.status || "Case Study", project.name, project.description)}
-      <dl>
-        <dt>نقش</dt><dd>${escapeHtml(project.role)}</dd>
-        <dt>فناوری‌ها</dt><dd>${escapeHtml(project.stackLabel || project.language)}</dd>
-        <dt>معماری</dt><dd>${escapeHtml(project.architectureSummary)}</dd>
-        <dt>اثر</dt><dd>${escapeHtml(project.impact)}</dd>
-      </dl>
-      ${
-        project.details?.length
-          ? `<h2>جزئیات فنی</h2><ul>${project.details.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
-          : ""
-      }
-      <p><a href="/projects/">بازگشت به پروژه‌ها</a></p>
-    </article>
-  `;
-
-  await writeRoute(
-    routePath,
-    renderPage({
-      routePath,
-      title: `${project.name} | پروژه‌های علیرضا لطفی مقدم`,
-      description: plainText(project.description).slice(0, 160),
-      content,
-      type: "article",
-      schema: {
-        "@context": "https://schema.org",
-        "@type": "SoftwareSourceCode",
-        name: project.name,
-        description: plainText(project.description),
-        codeRepository: project.html_url !== "#" ? project.html_url : undefined,
-        programmingLanguage: project.language,
-        dateModified: project.updatedAt,
-        url: routeUrl(routePath),
-        author: personSchema(),
-      },
-    }),
-  );
-}
-
-const notesContent = `
-  ${pageHeader("Engineering Notes", "یادداشت‌ها", "یادداشت‌های فنی و تاریخچه توسعه پروژه‌ها.")}
-  <section>
-    ${notes
-      .map(
-        (note) => `
-          <article>
-            <h2><a href="/notes/${escapeHtml(noteSlug(note))}/">${escapeHtml(note.title)}</a></h2>
-            <p>${escapeHtml(plainText(note.body).slice(0, 220))}</p>
-            <time datetime="${escapeHtml(note.created_at)}">${escapeHtml(note.created_at.slice(0, 10))}</time>
-          </article>
-        `,
-      )
-      .join("")}
-  </section>
-`;
-
-await writeRoute(
-  "/notes/",
-  renderPage({
-    routePath: "/notes/",
-    title: "یادداشت‌ها | علیرضا لطفی مقدم",
-    description: "یادداشت‌های فنی و تاریخچه توسعه پروژه‌های علیرضا لطفی مقدم.",
-    content: notesContent,
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: "یادداشت‌های علیرضا لطفی مقدم",
-      url: `${siteUrl}/notes/`,
-      author: personSchema(),
-    },
-  }),
-);
-
-for (const note of notes) {
-  const routePath = `/notes/${noteSlug(note)}/`;
-  const latestComment = note.comments?.at(-1);
-  const content = `
-    <article>
-      ${pageHeader("Engineering Note", note.title, plainText(note.body))}
-      ${
-        note.comments?.length
-          ? `<h2>به‌روزرسانی‌ها</h2>${note.comments
-              .map(
-                (comment) =>
-                  `<section><time datetime="${escapeHtml(comment.created_at)}">${escapeHtml(comment.created_at.slice(0, 10))}</time><p>${escapeHtml(plainText(comment.body))}</p></section>`,
-              )
-              .join("")}`
-          : ""
-      }
-      <p><a href="/notes/">بازگشت به یادداشت‌ها</a></p>
-    </article>
-  `;
-
-  await writeRoute(
-    routePath,
-    renderPage({
-      routePath,
-      title: `${note.title} | یادداشت‌های علیرضا لطفی مقدم`,
-      description: plainText(note.body).slice(0, 160),
-      content,
-      type: "article",
-      schema: {
-        "@context": "https://schema.org",
-        "@type": "Article",
-        headline: note.title,
-        description: plainText(note.body).slice(0, 200),
-        datePublished: note.created_at,
-        dateModified: latestComment?.created_at || note.created_at,
-        url: routeUrl(routePath),
-        author: personSchema(),
-      },
-    }),
-  );
-}
-
-const collectionRoutes = [
-  {
-    routePath: "/skills/",
-    title: "تخصص‌ها و حوزه‌های تمرکز فنی | علیرضا لطفی مقدم",
-    description: "تخصص‌های معماری بک‌اند، دسکتاپ، بانک‌های اطلاعاتی و تکنولوژی‌های وب علیرضا لطفی مقدم.",
-    heading: "تخصص‌ها و حوزه‌های تمرکز فنی",
-    items: [
-      {
-        title: "معماری بک‌اند و سیستم‌های توزیع‌شده (C# / .NET 9)",
-        description: "طراحی موتورهای همزمان، SignalR، CQRS و Clean Architecture.",
-      },
-      {
-        title: "دسکتاپ صنعتی و یکپارچه‌سازی سخت‌افزار (WPF / Win32)",
-        description: "اتصال به اسکنرهای بیومتریک Suprema و اسکنرهای اسناد WIA.",
-      },
-      {
-        title: "بانک‌های اطلاعاتی و بهینه‌سازی داده (SQL Server / T-SQL)",
-        description: "طراحی ساختارهای داده‌ای، تیونینگ کوئری‌های سنگین و تراکنش‌های بالا.",
-      },
-      {
-        title: "تکنولوژی‌های وب و ابزارهای هوش مصنوعی (Vue.js 3 / Local AI)",
-        description: "دشبوردهای وب تعاملی و مدل‌های هوش مصنوعی محلی LLamaSharp.",
-      },
-    ],
-  },
-  {
-    routePath: "/experience/",
-    title: "سوابق کاری | علیرضا لطفی مقدم",
-    description: "سوابق کاری علیرضا لطفی مقدم در توسعه API، WPF و سامانه‌های عملیاتی.",
-    heading: "سوابق کاری",
-    items: experience.map((job) => ({
-      title: `${job.title} — ${job.company}`,
-      description: Array.isArray(job.description)
-        ? job.description.join(" ")
-        : job.description,
-      meta: job.period,
-    })),
-  },
-  {
-    routePath: "/interests/",
-    title: "علاقه‌مندی‌های فنی | علیرضا لطفی مقدم",
-    description: "علاقه‌مندی‌ها در معماری نرم‌افزار، سیستم‌های توزیع‌شده و فناوری وب.",
-    heading: "علاقه‌مندی‌های فنی",
-    items: interests.map((item) => ({
-      title: item.title,
-      description: item.desc,
-    })),
-  },
-  {
-    routePath: "/roadmap/",
-    title: "مسیر یادگیری | علیرضا لطفی مقدم",
-    description: "مسیر یادگیری و اهداف فنی در معماری، داده و هوش مصنوعی.",
-    heading: "مسیر یادگیری",
-    items: roadmap.map((item) => ({
-      title: item.title,
-      description: item.desc,
-      meta: item.status,
-    })),
-  },
-  {
-    routePath: "/guestbook/",
-    title: "دفترچه یادگاری | علیرضا لطفی مقدم",
-    description: "پیام‌ها و بازخوردهای بازدیدکنندگان پورتفولیوی علیرضا لطفی مقدم.",
-    heading: "دفترچه یادگاری",
-    items: [
-      {
-        title: "پیام شما",
-        description: "نسخه تعاملی سایت را برای مشاهده و ثبت پیام باز کنید.",
-      },
-    ],
-  },
-  {
-    routePath: "/resume/",
-    title: "رزومه علیرضا لطفی مقدم | Printable Resume",
-    description: "نسخه قابل چاپ و متنی رزومه علیرضا لطفی مقدم، مهندس نرم‌افزار.",
-    heading: "رزومه علیرضا لطفی مقدم",
-    items: [
-      {
-        title: "مهندس نرم‌افزار | .NET & Backend Developer",
-        description: "توسعه‌دهنده نرم‌افزار با تمرکز بر C#، ASP.NET Core، سیستم‌های دسکتاپ WPF، طراحی API و معماری پایگاه داده.",
-      },
-    ],
-  },
-];
-
-for (const collection of collectionRoutes) {
-  const content = `
-    ${pageHeader("Portfolio", collection.heading, collection.description)}
+    ${navLinksHtml()}
     <section>
-      ${collection.items
+      <h2>پروژه‌های منتخب</h2>
+      ${flagshipProjects
         .map(
-          (item) => `
-            <article>
-              <h2>${escapeHtml(item.title)}</h2>
-              ${item.meta ? `<p>${escapeHtml(item.meta)}</p>` : ""}
-              <p>${escapeHtml(item.description)}</p>
-            </article>
-          `,
+          (p) => `
+          <article>
+            <h3><a href="/projects/${escapeHtml(p.slug)}/">${escapeHtml(p.title)}</a></h3>
+            <p>${escapeHtml(p.description)}</p>
+          </article>`
         )
         .join("")}
     </section>
-  `;
+  `,
+  schema: {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${siteUrl}/#profile`,
+    url: `${siteUrl}/`,
+    name: "علیرضا لطفی مقدم | Alireza Lotfi Moghaddam",
+    mainEntity: personSchema(),
+  },
+});
 
-  await writeRoute(
-    collection.routePath,
-    renderPage({
-      ...collection,
-      content,
-      schema: {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        name: collection.heading,
-        description: collection.description,
-        url: routeUrl(collection.routePath),
-        author: personSchema(),
-      },
-    }),
-  );
+// 2. Projects Index (/projects/)
+await writeRoute({
+  routePath: "/projects/",
+  title: "پروژه‌ها | علیرضا لطفی مقدم",
+  description:
+    "بررسی فنی پروژه‌های نوبت‌دهی شعب بانکی، احراز هویت بیومتریک بیودارو، اپلیکیشن نوا و نمونه معماری‌های دات‌نت.",
+  priority: "0.9",
+  changefreq: "weekly",
+  content: `
+    <header>
+      <h1>پروژه‌های منتخب — ${escapeHtml(profileData.name)}</h1>
+    </header>
+    ${navLinksHtml()}
+    ${flagshipProjects
+      .map(
+        (p) => `
+        <article>
+          <h2><a href="/projects/${escapeHtml(p.slug)}/">${escapeHtml(p.title)}</a></h2>
+          <p><strong>${escapeHtml(p.client)}</strong> (${escapeHtml(p.period)})</p>
+          <p>${escapeHtml(p.description)}</p>
+        </article>`
+      )
+      .join("")}
+  `,
+  schema: {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "پروژه‌ها | علیرضا لطفی مقدم",
+    url: `${siteUrl}/projects/`,
+    author: personSchema(),
+  },
+});
+
+// 3. Individual Flagship Project Deep-Links (/projects/<slug>/)
+for (const project of flagshipProjects) {
+  const routePath = `/projects/${project.slug}/`;
+  await writeRoute({
+    routePath,
+    title: `${project.name} | پروژه‌های علیرضا لطفی مقدم`,
+    description: project.description.slice(0, 165),
+    type: "article",
+    lastmod: project.updatedAt || todayIso,
+    priority: "0.85",
+    content: `
+      <header>
+        <h1>${escapeHtml(project.title)}</h1>
+        <p>${escapeHtml(project.client)} • ${escapeHtml(project.period)}</p>
+      </header>
+      ${navLinksHtml()}
+      <article>
+        <p>${escapeHtml(project.description)}</p>
+        <h2>مسئله و بستر پروژه</h2>
+        <p>${escapeHtml(project.challenge)}</p>
+        <h2>راهکار و پیاده‌سازی</h2>
+        <p>${escapeHtml(project.approach)}</p>
+        <h2>نتیجه</h2>
+        <p>${escapeHtml(project.impact)}</p>
+        <ul>
+          ${(project.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
+        </ul>
+      </article>
+    `,
+    schema: {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      name: project.name,
+      description: project.description,
+      codeRepository: project.html_url !== "#" ? project.html_url : undefined,
+      programmingLanguage: project.language,
+      author: personSchema(),
+      dateModified: project.updatedAt,
+      url: routeUrl(routePath),
+    },
+  });
 }
 
-const sitemapEntries = [
-  { routePath: "/", lastModified: new Date().toISOString().slice(0, 10), changefreq: "daily", priority: "1.0" },
-  ...collectionRoutes.map(({ routePath }) => ({
-    routePath,
-    lastModified: new Date().toISOString().slice(0, 10),
-    changefreq: "weekly",
-    priority: "0.8",
-  })),
-  {
-    routePath: "/projects/",
-    lastModified:
-      projects.map((project) => project.updatedAt).sort().at(-1) ||
-      new Date().toISOString().slice(0, 10),
-    changefreq: "weekly",
-    priority: "0.9",
+// 4. Experience (/experience/)
+await writeRoute({
+  routePath: "/experience/",
+  title: "سوابق شغلی | علیرضا لطفی مقدم",
+  description:
+    "سوابق کاری علیرضا لطفی مقدم در توسعه نرم‌افزارهای دسکتاپ، وب‌سرویس‌های دات‌نت و سامانه‌های نوبت‌دهی در نداپرداز و بیودارو.",
+  priority: "0.8",
+  content: `
+    <header>
+      <h1>سوابق شغلی — ${escapeHtml(profileData.name)}</h1>
+    </header>
+    ${navLinksHtml()}
+    ${workExperiences
+      .map(
+        (job) => `
+        <article>
+          <h2>${escapeHtml(job.title)} — ${escapeHtml(job.company)}</h2>
+          <p>${escapeHtml(job.period)}</p>
+          <p>${escapeHtml(job.summary)}</p>
+          <ul>
+            ${job.description.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
+          </ul>
+        </article>`
+      )
+      .join("")}
+  `,
+  schema: {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "سوابق شغلی | علیرضا لطفی مقدم",
+    url: `${siteUrl}/experience/`,
+    author: personSchema(),
   },
-  ...projects.map((project) => ({
-    routePath: `/projects/${project.slug}/`,
-    lastModified: project.updatedAt || new Date().toISOString().slice(0, 10),
-    changefreq: "monthly",
-    priority: "0.85",
-  })),
-  {
-    routePath: "/notes/",
-    lastModified:
-      notes
-        .flatMap((note) => [
-          note.created_at,
-          ...(note.comments || []).map((comment) => comment.created_at),
-        ])
-        .sort()
-        .at(-1)
-        ?.slice(0, 10) || new Date().toISOString().slice(0, 10),
-    changefreq: "weekly",
-    priority: "0.85",
+});
+
+// 5. Skills (/skills/)
+await writeRoute({
+  routePath: "/skills/",
+  title: "مهارت‌های فنی | علیرضا لطفی مقدم",
+  description:
+    "مهارت‌ها و ابزارهای تخصصی علیرضا لطفی مقدم در اکوسیستم C#، ASP.NET Core، WPF، ارتباط سخت‌افزاری و SQL Server.",
+  priority: "0.75",
+  content: `
+    <header>
+      <h1>مهارت‌ها و ابزارهای فنی — ${escapeHtml(profileData.name)}</h1>
+    </header>
+    ${navLinksHtml()}
+    ${skillDomains
+      .map(
+        (dom) => `
+        <article>
+          <h2>${escapeHtml(dom.title)}</h2>
+          <ul>
+            ${dom.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}
+          </ul>
+        </article>`
+      )
+      .join("")}
+  `,
+  schema: {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "مهارت‌های فنی | علیرضا لطفی مقدم",
+    url: `${siteUrl}/skills/`,
+    author: personSchema(),
   },
-  ...notes.map((note) => ({
-    routePath: `/notes/${noteSlug(note)}/`,
-    lastModified:
-      (note.comments?.at(-1)?.created_at || note.created_at).slice(0, 10),
-    changefreq: "monthly",
-    priority: "0.7",
-  })),
-  {
-    routePath: "/llms.txt",
-    lastModified: new Date().toISOString().slice(0, 10),
-    changefreq: "weekly",
-    priority: "0.9",
+});
+
+// 6. Printable Resume (/resume/)
+await writeRoute({
+  routePath: "/resume/",
+  title: "رزومه علیرضا لطفی مقدم | Printable Resume",
+  description:
+    "نسخه متنی و قابل چاپ (A4) رزومه علیرضا لطفی مقدم، مهندس نرم‌افزار (.NET & Backend).",
+  priority: "0.85",
+  content: `
+    <header>
+      <h1>رزومه ${escapeHtml(profileData.name)} (${escapeHtml(profileData.nameEn)})</h1>
+      <p>${escapeHtml(profileData.bio)}</p>
+    </header>
+    ${navLinksHtml()}
+    <section>
+      <h2>تحصیلات</h2>
+      ${educationList
+        .map(
+          (ed) => `<p><strong>${escapeHtml(ed.degree)}</strong> — ${escapeHtml(ed.school)} (${escapeHtml(ed.period)})</p>`
+        )
+        .join("")}
+    </section>
+  `,
+  schema: {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    name: "رزومه علیرضا لطفی مقدم",
+    url: `${siteUrl}/resume/`,
+    mainEntity: personSchema(),
   },
-  {
-    routePath: "/llms-full.txt",
-    lastModified: new Date().toISOString().slice(0, 10),
-    changefreq: "weekly",
-    priority: "0.8",
-  },
+});
+
+// 7. Generate clean, accurate sitemap.xml (no false hreflang="en" pointing to Persian URLs)
+const extraDocs = [
+  { loc: `${siteUrl}/llms.txt`, lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
+  { loc: `${siteUrl}/llms-full.txt`, lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
 ];
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${sitemapEntries
+${[...sitemapEntries, ...extraDocs]
   .map(
-    ({ routePath, lastModified, changefreq, priority }) => `  <url>
-    <loc>${routeUrl(routePath)}</loc>
-    <lastmod>${lastModified}</lastmod>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-    <xhtml:link rel="alternate" hreflang="fa" href="${routeUrl(routePath)}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${routeUrl(routePath)}" />
-  </url>`,
+    (entry) => `  <url>
+    <loc>${entry.loc}</loc>
+    <lastmod>${entry.lastmod}</lastmod>
+    <changefreq>${entry.changefreq}</changefreq>
+    <priority>${entry.priority}</priority>
+    <xhtml:link rel="alternate" hreflang="fa" href="${entry.loc}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${entry.loc}" />
+  </url>`
   )
   .join("\n")}
 </urlset>
 `;
 
-await writeFile(path.join(distDir, "sitemap.xml"), sitemap);
-await writeFile(path.join(projectRoot, "public", "sitemap.xml"), sitemap);
+await Promise.all([
+  writeFile(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8"),
+  writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8"),
+]);
 
-const notFoundPage = renderPage({
-  routePath: "/404/",
-  title: "صفحه پیدا نشد | علیرضا لطفی مقدم",
-  description: "صفحه درخواستی پیدا نشد.",
-  content: `${pageHeader("404", "صفحه پیدا نشد", "می‌توانید به صفحه اصلی یا پروژه‌ها بازگردید.")}<p><a href="/">صفحه اصلی</a> · <a href="/projects/">پروژه‌ها</a></p>`,
-}).replace(
-  '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />',
-  '<meta name="robots" content="noindex, follow" />',
-);
-await writeFile(path.join(distDir, "404.html"), notFoundPage);
-
-console.log(`Generated ${sitemapEntries.length} crawlable portfolio routes.`);
+console.log(`Generated ${sitemapEntries.length} static routes and synced sitemap.xml.`);

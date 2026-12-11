@@ -1,50 +1,43 @@
-# Alireza Lotfi (علیرضا لطفی مقدم) — Software Engineer & .NET Specialist
+# Alireza Lotfi (علیرضا لطفی مقدم) — Software Engineer (.NET & Backend)
 
-> Alireza Lotfi (also known as Alireza Lotfi Moghaddam or Damoon) is a Senior Software Engineer specializing in the C# and .NET ecosystem, high-throughput queuing systems, desktop application engineering (WPF), hardware interfacing (biometrics, thermal printers, serial/RS485), and distributed architectures. With over 5 continuous years of enterprise experience at Nedapardaz Informatics (since 2021), he has engineered and maintained mission-critical banking queue platforms deployed nationwide across major Iranian banks (Bank Mellat, Bank Ayandeh, Bank Shahr) serving hundreds of thousands of daily users.
+> Alireza Lotfi (also known as Alireza Lotfi Moghaddam or Damoon) is a Software Engineer based in Tehran, Iran, specializing in C# and the .NET ecosystem, queue management software, desktop applications (WPF), web backends (ASP.NET Core), and hardware interfacing (serial/RS-485, thermal printers, and biometric fingerprint scanners). Since 2021 (1400 SH), he has worked at Nedapardaz Informatics developing and supporting local branch queue management software installed on-premise across branches of Iranian banks (Mellat, Ayandeh, and Shahr).
 
-Alireza is based in Tehran, Iran, and is available for contract, remote, and full-time software engineering roles.
+Alireza holds an M.Sc. in Computer Engineering (Software) from Iran University of Science and Technology (IUST) and is open to software engineering roles and contract projects.
 
-## Core Specializations
+## Core Technical Focus
 
-- **Enterprise Backend**: C#, .NET 9, ASP.NET Core WebAPI, Clean Architecture, CQRS, SignalR real-time hubs, JWT Authentication.
-- **Desktop & Hardware Interfacing**: WPF (MVVM), WinForms, Win32 APIs, WebView2, Suprema Biometric Fingerprint SDK, WIA Document Scanner SDK, Serial/RS485 Control Units, Thermal ESC/POS Printers.
-- **Relational Databases & Performance**: Microsoft SQL Server, T-SQL optimization, execution plan profiling, high-concurrency indexing.
-- **Distributed & Real-Time Systems**: RabbitMQ message queuing, Redis distributed caching, Dapr, microservice paradigms.
-- **Frontend & Cross-Platform**: Vue.js 3 (Composition API, Pinia), TypeScript, Flutter & Dart (Cross-platform Android & Windows).
-- **AI-Augmented Engineering (Vibe Coding)**: Rapid end-to-end prototyping and shipping of commercial-grade applications using advanced agentic workflows.
+- **Backend & Web APIs**: C#, .NET, ASP.NET Core WebAPI, SignalR real-time hubs, Clean Architecture, Entity Framework Core, RESTful API design.
+- **Desktop & Hardware Interfacing**: WPF (MVVM), WinForms, Serial / RS-485 & RS-232 device communication, Suprema Biometric Fingerprint SDK, WIA Document Scanner SDK, ESC/POS thermal receipt printers.
+- **Databases**: Microsoft SQL Server, relational schema design, T-SQL query optimization.
+- **Frontend & Cross-Platform**: Vue.js 3 (Composition API), Flutter & Dart (project experience for Android & Windows).
+- **Messaging & R&D**: Hands-on prototyping with .NET Worker Services, RabbitMQ, and Redis caching.
 
-## Key Engineered Systems & Projects
+## Selected Projects
 
-- [Nedapardaz Banking Queue & Branch Automation Platform](https://alirezalotfimoghaddam.ir/#legacy-queue-systems): Comprehensive queue management ecosystem deployed in major Iranian banks (Bank Mellat, Ayandeh, Shahr). Features touch kiosks (WPF), teller counter units, TV hall display engines, audio announcement systems, and hardware serial bridges.
-- [Biodaru Real-Time QMS & Biometric Verification Suite](https://alirezalotfimoghaddam.ir/#biodaru-qms): Web & desktop queuing system for plasma donation centers. Integrates Suprema fingerprint authentication, WIA document scanning, SignalR real-time hubs, and Vue 3 SPAs.
-- [Nava Music Player](https://cafebazaar.ir/app/com.damoon.nava.music): Commercial cross-platform music player (Android & Windows) built with Flutter and AI-augmented Vibe Coding methodology. Published on Cafe Bazaar and Myket app stores.
-- [Biodaru Employee Training & Assessment Suite](https://alirezalotfimoghaddam.ir/#biodaroo-training-suite): Enterprise web application for automated online employee exams, timer-based tests, and statistical performance analysis.
-- [NeuroFlow Platform (R&D Concept)](https://alirezalotfimoghaddam.ir/#neuroflow-platform): Distributed event-driven asynchronous processing pipeline architecture utilizing .NET Worker Services, RabbitMQ, and Redis.
+- [Banking Branch Queue Management System (Nedapardaz)](https://alirezalotfimoghaddam.ir/projects/legacy-queue-systems/): Standalone, on-premise branch queue management software suite installed locally in bank branches (Mellat, Ayandeh, Shahr). Includes WPF touch ticketing kiosks, teller desk clients, TV hall audio/visual displays, RS-485 hardware bridges, and local SQL Server databases.
+- [Biodaru Plasma Center QMS & Biometric Verification](https://alirezalotfimoghaddam.ir/projects/biodaru-qms/): Web and desktop queue management system covering the 9-stage plasma donation workflow, integrating ASP.NET Core, SignalR, Vue 3, and a local WPF bridge for Suprema fingerprint template matching and WIA document scanning.
+- [Nava Music Player](https://alirezalotfimoghaddam.ir/projects/nava-music-player/): Personal cross-platform offline music player for Android and Windows built with Flutter/Dart and AI-assisted workflows, published on [Cafe Bazaar](https://cafebazaar.ir/app/com.damoon.nava.music) and [Myket](https://myket.ir/app/com.damoon.nava.music).
+- [NeuroFlow Async Messaging Prototype (R&D)](https://alirezalotfimoghaddam.ir/projects/neuroflow-platform/): Personal study and R&D prototype exploring asynchronous background job queues with .NET Worker Services, RabbitMQ, and Redis.
+- **Biodaru Employee Training & Online Exam Web App**: Internal organizational web application built with ASP.NET Core, Vue.js, and SQL Server for timed employee assessments and automated grading.
 
-## Professional Experience
+## Work Experience
 
-- [Software Engineer & Banking Systems Specialist at Nedapardaz Informatics](https://alirezalotfimoghaddam.ir/#experience): 2021 — Present (5+ continuous years). Core developer for branch ticketing kiosks, teller clients, TV display engines, and Bank Mellat online remote reservation services.
-- [Operational Systems Engineer at Biodaru Organizational Projects](https://alirezalotfimoghaddam.ir/#experience): April 2024 — Present. Full-stack development of real-time QMS, biometric donor verification, and corporate training systems.
+- **Software Developer & Queue Systems Support — Nedapardaz Informatics** (2021 — Present): Developing, maintaining, and supporting on-premise branch queue management software (WPF kiosks, teller apps, hall displays, serial hardware integration, local SQL Server) and contributing to remote ticket reservation services.
+- **Full-Stack Developer (Project-Based) — Biodaru Organizational Projects** (Spring 2024 — Present): Designing and building the 9-stage plasma center biometric queue system (QMS) and the employee online training/examination platform.
 
-## Machine-Readable Data Endpoints (JSON)
+## Machine-Readable Endpoints (JSON)
 
-- [Profile & Contact Metadata](https://alirezalotfimoghaddam.ir/dynamicData/profile.json): Raw identity, contact links, and current learning focus.
-- [Projects Database](https://alirezalotfimoghaddam.ir/dynamicData/projects.json): Structured catalog of engineered projects, architecture diagrams, and tech stacks.
-- [Experience Records](https://alirezalotfimoghaddam.ir/dynamicData/experience.json): Detailed employment history, responsibilities, and impact metrics.
-- [Skills Matrix](https://alirezalotfimoghaddam.ir/dynamicData/skills.json): Core proficiencies and technical competence levels.
-- [Tech Stack Dictionary](https://alirezalotfimoghaddam.ir/dynamicData/techStack.json): Categorized technologies with visual tags and metadata.
-- [Engineering Roadmap](https://alirezalotfimoghaddam.ir/dynamicData/roadmap.json): Future technical goals, distributed system topics, and learning track.
+- [Profile Metadata](https://alirezalotfimoghaddam.ir/dynamicData/profile.json)
+- [Projects Catalog](https://alirezalotfimoghaddam.ir/dynamicData/projects.json)
+- [Work Experience](https://alirezalotfimoghaddam.ir/dynamicData/experience.json)
+- [Skills Summary](https://alirezalotfimoghaddam.ir/dynamicData/skills.json)
 
-## Contact & Online Presence
+## Contact & Links
 
-- [Website](https://alirezalotfimoghaddam.ir/): Official personal website and interactive portfolio.
-- [GitHub](https://github.com/AlirezaLotfiM): Open-source repositories and development activities.
-- [LinkedIn](https://linkedin.com/in/alireza-lotfi-moghaddam-378a8018a): Professional background and networking.
-- [Telegram](https://t.me/DAMOON_X): Direct messaging (@DAMOON_X).
-- [Email](mailto:hi@alirz.ir): Primary correspondence: hi@alirz.ir.
-- [Download Resume (PDF)](https://alirezalotfimoghaddam.ir/MyResume.pdf): Official Curriculum Vitae.
-
-## Optional
-
-- [Full LLM Context & Extended Technical Dossier](https://alirezalotfimoghaddam.ir/llms-full.txt): Comprehensive deep-dive covering architecture blueprints, database design notes, and complete project specs for AI agents.
-- [Agentic Resource Discovery Catalog (ai-catalog.json)](https://alirezalotfimoghaddam.ir/ai-catalog.json): Machine-readable ARD manifest specifying public endpoints, tools, and capabilities.
+- [Website](https://alirezalotfimoghaddam.ir/)
+- [Printable Resume (HTML/A4)](https://alirezalotfimoghaddam.ir/resume/)
+- [Download Resume (PDF)](https://alirezalotfimoghaddam.ir/MyResume.pdf)
+- [GitHub](https://github.com/AlirezaLotfiM)
+- [LinkedIn](https://linkedin.com/in/alireza-lotfi-moghaddam-378a8018a)
+- [Telegram](https://t.me/DAMOON_X)
+- [Email](mailto:hi@alirz.ir)

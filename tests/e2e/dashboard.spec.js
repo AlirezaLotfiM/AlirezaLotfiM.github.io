@@ -1,174 +1,78 @@
 import { test, expect } from '@playwright/test';
 
-test('Dashboard: Navigation, Terminal Commands, and Guestbook E2E', async ({ page }) => {
-  // Mock configuration files
-  await page.route('**/config.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ urls: {} })
-    });
-  });
+test('Editorial Portfolio: Themes, Audio Mute, Projects, Nava Gallery & Resume', async ({ page }) => {
+  await page.goto('/');
 
-  await page.route('**/dynamicData/profile.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        name: "علیرضا لطفی‌مقدم",
-        role: "Software Expert",
-        githubUser: "AlirezaLotfiM",
-        avatarUrl: "/Damoon-d.jpg",
-        titles: ["Software Engineer", ".NET Developer"],
-        bio: "توسعه‌دهنده بک‌اند",
-        badges: ["Backend", "Database"],
-        cardEmail: "hi@alirz.ir",
-        identityCard: {
-          eyebrow: "Available for Projects",
-          role: "Software Engineer",
-          bio: "توسعه‌دهنده بک‌اند",
-          focus: "ASP.NET Core",
-          email: "hi@alirz.ir",
-          badges: ["Backend", "Database"],
-          enterLabel: "ورود به داشبورد",
-          resumeLabel: "رزومه"
-        },
-        contact: {
-          email: "hi@alirz.ir"
-        },
-        learning: {
-          focus: "Dapr & K8s"
-        }
-      })
-    });
-  });
+  // 1. Masthead avatar, name & Hero CTAs
+  await expect(page.locator('.masthead-name')).toContainText('علیرضا لطفی مقدم');
+  await expect(page.locator('.masthead-avatar')).toBeVisible();
+  await expect(page.locator('.hero-statement')).toContainText('.NET');
 
-  await page.route('**/dynamicData/skills.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([
-        { name: "C#", level: 90 },
-        { name: "SQL", level: 85 }
-      ])
-    });
-  });
+  // 2. Audio mute toggle persists state
+  const muteBtn = page.locator('.mute-toggle');
+  await expect(muteBtn).toHaveAttribute('aria-pressed', 'false');
+  await muteBtn.click();
+  await expect(muteBtn).toHaveAttribute('aria-pressed', 'true');
 
-  await page.route('**/dynamicData/projects.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([
-        { id: 1, name: "Test Project", description: "Test Desc", language: "C#" }
-      ])
-    });
-  });
+  // 3. 3-way Theme toggle cycles cleanly
+  const themeBtn = page.locator('.theme-toggle');
+  const initialTheme = await page.locator('html').getAttribute('data-theme');
+  await themeBtn.click();
+  const secondTheme = await page.locator('html').getAttribute('data-theme');
+  expect(secondTheme).not.toBe(initialTheme);
 
-  await page.route('**/dynamicData/roadmap.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([
-        { title: "Step 1", desc: "First step", status: "done" }
-      ])
-    });
-  });
+  // 4. Expand Project 01 and verify realistic on-premise branch copy & RTL pipeline
+  const firstProject = page.locator('#project-legacy-queue-systems');
+  await firstProject.locator('.work-row-main').click();
+  await expect(firstProject.locator('.work-dossier')).toBeVisible();
+  await expect(firstProject).toContainText('On-Premise');
+  await expect(firstProject.locator('.pipeline-track')).toHaveAttribute('dir', 'rtl');
 
-  await page.route('**/dynamicData/interests.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([
-        { icon: "💻", title: "Coding", desc: "Always coding" }
-      ])
-    });
-  });
+  // 5. Expand Nava Project (03), open Lightbox via keyboard/click, and close with Escape
+  const navaProject = page.locator('#project-nava-music-player');
+  await navaProject.locator('.work-row-main').click();
+  await expect(navaProject.locator('.scroll-driven-gallery-wrapper')).toBeVisible();
+  await expect(navaProject.locator('.work-store-link').first()).toBeVisible();
 
-  await page.route('**/dynamicData/experience.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([])
-    });
-  });
+  const firstPhone = navaProject.locator('.phone-mockup-card').first();
+  await firstPhone.click();
+  const lightbox = page.locator('.lightbox-backdrop');
+  await expect(lightbox).toBeVisible();
+  await expect(lightbox).toHaveAttribute('role', 'dialog');
+  await page.keyboard.press('Escape');
+  await expect(lightbox).not.toBeVisible();
 
-  await page.route('**/dynamicData/techStack.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        "C#": { color: "#38bdf8", short: "C#" }
-      })
-    });
-  });
+  // 6. Navigate to Printable Resume (/resume/) and verify clean Bidi & return
+  await page.locator('.hero-cta-btn', { hasText: 'رزومه قابل چاپ' }).click();
+  await expect(page).toHaveURL(/\/resume\/$/);
+  await expect(page.locator('.cv-document')).toBeVisible();
+  await expect(page.locator('.role-subtitle bdi')).toContainText('.NET & Backend Software Engineer');
 
-  await page.route('**/dynamicData/notes.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([])
-    });
-  });
+  await page.locator('.btn-back').click();
+  await expect(page).toHaveURL(/\/$/);
+});
 
-  await page.route('**/dynamicData/guestbook.json', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([])
-    });
-  });
+test('Mobile 375x812: Zero horizontal overflow & Nava Gallery starts at Slide 1', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await expect(page.locator('.hero-statement')).toBeVisible();
 
-  await page.goto('http://localhost:5173');
+  // Expand Project 01 then switch to Project 03 (Nava) to verify layout collapse doesn't skip Slide 1
+  await page.locator('#project-legacy-queue-systems .work-row-main').click();
+  await expect(page.locator('#project-legacy-queue-systems .work-dossier')).toBeVisible();
 
-  // 1. Verify Greeting Card & Enter Dashboard
-  const enterBtn = page.locator('.primary-btn');
-  await expect(enterBtn).toContainText('ورود به داشبورد');
-  await enterBtn.click();
+  const navaProject = page.locator('#project-nava-music-player');
+  await navaProject.locator('.work-row-main').click();
+  await expect(navaProject.locator('.scroll-driven-gallery-wrapper')).toBeVisible();
+  await page.waitForTimeout(200);
+  await expect(navaProject.locator('.scroll-counter-pill')).toContainText('نمای ۱ از ۵');
 
-  // Wait for editorial layout to render
-  const dashboard = page.locator('.pure-layout-wrapper');
-  await expect(dashboard).toBeVisible();
+  // Switch to Slide 2 via pill tap
+  await navaProject.locator('.slide-pill-btn').nth(1).click();
+  await expect(navaProject.locator('.scroll-counter-pill')).toContainText('نمای ۲ از ۵');
 
-  // 2. Terminal Interactions
-  // Click Terminal button in header
-  const terminalBtn = page.locator('.header-icon-link.cli');
-  await expect(terminalBtn).toBeVisible();
-  await terminalBtn.click();
-
-  // Verify Terminal modal is active
-  const terminal = page.locator('.terminal-window');
-  await expect(terminal).toBeVisible();
-
-  // Enter command
-  const termInput = page.locator('.terminal-body input');
-  await termInput.fill('help');
-  await termInput.press('Enter');
-
-  // Verify output
-  const outputLines = page.locator('.output-line');
-  await expect(outputLines.first()).toContainText('Available Commands:');
-
-  // Test Auto-completion
-  await termInput.fill('wh');
-  await termInput.press('Tab');
-  await expect(termInput).toHaveValue('whoami ');
-
-  // Test Command History
-  await termInput.fill('ls');
-  await termInput.press('Enter');
-  
-  await termInput.press('ArrowUp');
-  await expect(termInput).toHaveValue('ls');
-
-  // Close terminal
-  await page.locator('.win-btn.close').click();
-  await expect(terminal).not.toBeVisible();
-
-  // 3. Project technical specs interaction testing
-  const toggleSpecsBtn = page.locator('.toggle-specs-btn').first();
-  if (await toggleSpecsBtn.isVisible()) {
-    await toggleSpecsBtn.click();
-    const specsPanel = page.locator('.project-specs-panel').first();
-    await expect(specsPanel).toBeVisible();
-  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  );
+  expect(overflow).toBe(false);
 });

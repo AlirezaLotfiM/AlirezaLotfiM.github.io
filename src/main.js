@@ -1,6 +1,5 @@
 import { createApp } from 'vue'
 import './style.css'
-import './assets/styles/components.css'
 import App from './App.vue'
 
 createApp(App).mount('#app')
@@ -44,11 +43,12 @@ const showUpdateToast = (message) => {
 const registerServiceWorker = async () => {
   if (!('serviceWorker' in navigator)) return
 
+  const hadController = Boolean(navigator.serviceWorker.controller)
   let isRefreshing = false
   const swUrl = `/sw.js?v=${__APP_VERSION__}`
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (isRefreshing) return
+    if (!hadController || isRefreshing) return
     isRefreshing = true
     showUpdateToast('نسخه جدید در حال اعمال است...')
     window.location.reload()

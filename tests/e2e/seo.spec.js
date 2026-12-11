@@ -1,63 +1,27 @@
 import { test, expect } from '@playwright/test';
 
-test('SEO: Page title and description update on tab change', async ({ page }) => {
-  // Mock the notes fetch BEFORE navigating
-  await page.route('**/issues?state=open', route => {
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([{
-        id: 1,
-        title: "Test Note Title",
-        body: "This is a test note body content that is long enough to be a description.",
-        created_at: "2023-01-01T12:00:00Z",
-        comments: 0,
-        comments_url: "http://mock/comments",
-        labels: []
-      }])
-    });
-  });
-
-  await page.goto('http://localhost:5173');
-
-  // Wait for loading to finish
-  await page.waitForSelector('.dashboard');
-
-  // Initial State (Projects) - now immediate watcher should set it
-  await expect(page).toHaveTitle(/پروژه‌ها | Software Engineer/);
+test('SEO & Deep-Linking: Direct project route expands dossier and updates metadata', async ({ page }) => {
+  // 1. Homepage SEO
+  await page.goto('/');
+  await expect(page).toHaveTitle(/علیرضا لطفی.*Software Engineer/);
   const metaDesc = page.locator('meta[name="description"]');
-  await expect(metaDesc).toHaveAttribute('content', /نمونه کارهای علیرضا لطفی‌مقدم/);
+  await expect(metaDesc).toHaveAttribute('content', /ASP\.NET Core/);
 
-  // Switch to Interests
-  await page.click('button:has-text("علاقه‌مندی")');
-  await expect(page).toHaveTitle(/علاقه‌مندی‌ها | Software Engineer/);
+  // 2. Direct deep-link to /projects/biodaru-qms/ automatically expands Project 02!
+  await page.goto('/projects/biodaru-qms/');
+  await expect(page).toHaveTitle(/سامانه نوبت‌دهی و احراز هویت مراکز اهدای پلاسما/);
 
-  // Switch to History
-  await page.click('button:has-text("سوابق")');
-  await expect(page).toHaveTitle(/سوابق شغلی | Software Engineer/);
-  await expect(metaDesc).toHaveAttribute('content', /سوابق شغلی و تجربه کاری من/);
+  const biodaruRow = page.locator('#project-biodaru-qms');
+  await expect(biodaruRow).toHaveClass(/is-expanded/);
+  await expect(biodaruRow.locator('.work-dossier')).toBeVisible();
 
-  // Switch to Roadmap
-  await page.click('button:has-text("مسیر من")');
-  await expect(page).toHaveTitle(/مسیر من | Software Engineer/);
+  const canonical = page.locator('link[rel="canonical"]');
+  await expect(canonical).toHaveAttribute(
+    'href',
+    'https://alirezalotfimoghaddam.ir/projects/biodaru-qms/'
+  );
 
-  // Switch to Notes
-  await page.click('button:has-text("یادداشت")');
-  await expect(page).toHaveTitle(/یادداشت‌ها | Software Engineer/);
-
-  // Open a Note
-  // Wait for note list to render
-  const noteRow = page.locator('.note-row').first();
-  await expect(noteRow).toBeVisible({ timeout: 5000 });
-
-  await noteRow.click();
-
-  // Verify Note Detail SEO
-  await expect(page).toHaveTitle(/Test Note Title | Alireza Lotfi/);
-  await expect(metaDesc).toHaveAttribute('content', /This is a test note body/);
-
-  // Close note
-  await page.click('button.back-btn'); // Using class selector for back button
-  await expect(page).toHaveTitle(/یادداشت‌ها | Software Engineer/);
-
+  // 3. Printable Resume SEO
+  await page.goto('/resume/');
+  await expect(page).toHaveTitle(/رزومه علیرضا لطفی مقدم/);
 });

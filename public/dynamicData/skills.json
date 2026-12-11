@@ -1,10 +1,34 @@
 [
-  { "name": "C# (.NET Ecosystem)", "level": 80 },
-  { "name": "WPF & Win32 Integration", "level": 60 },
-  { "name": "ASP.NET Core WebAPI", "level": 75 },
-  { "name": "SQL Server & Data Design", "level": 65 },
-  { "name": "SignalR (Real-time Communication)", "level": 50 },
-  { "name": "Vue.js 3", "level": 45 },
-  { "name": "Messaging (RabbitMQ)", "level": 30 },
-  { "name": "System Design Concepts", "level": 40 }
+  {
+    "name": "C# & .NET Ecosystem",
+    "level": 85
+  },
+  {
+    "name": "ASP.NET Core WebAPI",
+    "level": 80
+  },
+  {
+    "name": "WPF & Desktop Hardware Integration",
+    "level": 80
+  },
+  {
+    "name": "Microsoft SQL Server & T-SQL",
+    "level": 75
+  },
+  {
+    "name": "SignalR (Real-Time WebSockets)",
+    "level": 70
+  },
+  {
+    "name": "Vue.js 3",
+    "level": 60
+  },
+  {
+    "name": "Flutter / Dart",
+    "level": 50
+  },
+  {
+    "name": "RabbitMQ & Redis (R&D / Prototyping)",
+    "level": 45
+  }
 ]

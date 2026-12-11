@@ -44,9 +44,9 @@ const stages = [
   {
     num: '۰۲',
     badge: 'Non-Blocking WPF',
-    mobileBadge: 'پردازش غیرمسدود',
-    title: 'پرده دوم: پردازش غیرمسدودکننده و تفکیک تردها در WPF (Background Worker)',
-    desc: 'برای پیشگیری کامل از فریز شدن کلاینت کیوسک‌های لمسی بانک، عملیات سنگین تطبیق الگوی بیومتریک و لیسنر سریال در ترد پشت‌صحنه (Task / Background Worker) اجرا می‌شود و تنها نتیجه نهایی از طریق UI Dispatcher به صورت کاملاً روان (۶۰ FPS) به رابط کاربری تزریق می‌گردد.',
+    mobileBadge: 'پردازش WPF',
+    title: 'پرده دوم: پردازش غیرمسدودکننده و تفکیک تردها در WPF',
+    desc: 'برای پیشگیری از قفل شدن رابط کاربری کیوسک لمسی، عملیات تطبیق الگوی اثر انگشت و شنود درگاه سریال در ترد پس‌زمینه (Background Task) اجرا می‌شود و نتیجه نهایی از طریق UI Dispatcher بدون افت فریم به صفحه نمایش منتقل می‌گردد.',
     metrics: [
       { label: 'پایداری کیوسک', val: '60 FPS بدون فریز' },
       { label: 'تفکیک تردها', val: 'Task & Dispatcher' },
@@ -56,12 +56,12 @@ const stages = [
   {
     num: '۰۳',
     badge: 'SignalR & ESC/POS',
-    mobileBadge: 'سینک و چاپ فیش',
-    title: 'پرده سوم: همگام‌سازی بلادرنگ (SignalR) و دستور چاپ مستقیم حرارتی',
-    desc: 'رویداد نوبت از طریق هاب SignalR به سرور مرکزی ارسال و در دیتابیس SQL Server ثبت می‌شود. هم‌زمان، دستور بایتی ESC/POS در کمتر از ۱۸۰ میلی‌ثانیه به چاپگر حرارتی ارسال شده، فیش صادر می‌شود و کلاینت‌های باجه و نمایشگر سالن به‌طور آنی مطلع می‌گردند.',
+    mobileBadge: 'چاپ و سینک',
+    title: 'پرده سوم: ثبت نوبت، همگام‌سازی صف و چاپ مستقیم حرارتی',
+    desc: 'شماره نوبت در سرویس مدیریت صف و پایگاه‌داده SQL Server ثبت شده و وضعیت ایستگاه‌ها به‌روزرسانی می‌شود؛ هم‌زمان دستور بایتی ESC/POS به چاپگر حرارتی ارسال می‌گردد تا فیش نوبت صادر و در سالن اعلام شود.',
     metrics: [
-      { label: 'پروتکل شبکه', val: 'SignalR WebSocket' },
-      { label: 'زمان کل تراکنش', val: '< 180 ms' },
+      { label: 'همگام‌سازی صف', val: 'LAN / SignalR' },
+      { label: 'پاسخ‌دهی محلی', val: 'بلادرنگ' },
       { label: 'دستورات پرینتر', val: 'ESC/POS Direct Cut' }
     ]
   }
@@ -285,7 +285,7 @@ onUnmounted(() => {
              THE ISOMETRIC HARDWARE-SOFTWARE CANVAS (SVG)
              ═══════════════════════════════════════════════ -->
         <div class="visual-canvas-box">
-          <svg class="iso-svg" viewBox="0 0 840 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="iso-svg" viewBox="50 98 740 174" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="hwGlow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#10b981" stop-opacity="0.9" />
@@ -716,8 +716,9 @@ onUnmounted(() => {
   width: 100%;
   max-width: 840px;
   height: auto;
-  min-height: 190px;
-  max-height: 250px;
+  min-height: 0;
+  max-height: 215px;
+  display: block;
   overflow: visible;
 }
 
@@ -994,6 +995,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .narrative-title {
@@ -1011,6 +1013,8 @@ onUnmounted(() => {
   background: var(--panel-border);
   color: var(--text-soft);
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .narrative-desc {
@@ -1100,6 +1104,12 @@ onUnmounted(() => {
   .narrative-metrics-grid {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+
+  .stepper-btn {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    white-space: nowrap;
   }
 }
 </style>

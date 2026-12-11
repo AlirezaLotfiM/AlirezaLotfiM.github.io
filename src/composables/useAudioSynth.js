@@ -1,17 +1,15 @@
 import { ref } from 'vue';
 
-const isMuted = ref(false); // Audio active by default
+const savedMute =
+  typeof localStorage !== 'undefined' && localStorage.getItem('sfx-muted') === 'true';
+const isMuted = ref(savedMute);
 
 const toggleMute = () => {
   isMuted.value = !isMuted.value;
-  localStorage.setItem('sfx-muted', isMuted.value ? 'true' : 'false');
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('sfx-muted', isMuted.value ? 'true' : 'false');
+  }
 };
-
-// Initialize mute state from localStorage (only if explicitly set to true)
-if (localStorage.getItem('sfx-muted') === 'true') {
-  isMuted.value = false; // ensure sound is on as requested
-  localStorage.setItem('sfx-muted', 'false');
-}
 
 let audioCtx = null;
 
@@ -45,7 +43,7 @@ const playClick = () => {
     osc.start();
     osc.stop(ctx.currentTime + 0.05);
   } catch (e) {
-    console.warn("SFX error", e);
+    // Ignore audio context autoplay restrictions
   }
 };
 
@@ -57,7 +55,6 @@ const playKey = () => {
     const gain = ctx.createGain();
 
     osc.type = 'triangle';
-    // Randomize frequency slightly to feel like natural keyboard
     const freq = 600 + Math.random() * 150;
     osc.frequency.setValueAtTime(freq, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.08);
@@ -71,7 +68,7 @@ const playKey = () => {
     osc.start();
     osc.stop(ctx.currentTime + 0.08);
   } catch (e) {
-    console.warn("SFX error", e);
+    // Ignore audio context autoplay restrictions
   }
 };
 
@@ -95,40 +92,7 @@ const playThemeChirp = () => {
     osc.start();
     osc.stop(ctx.currentTime + 0.35);
   } catch (e) {
-    console.warn("SFX error", e);
-  }
-};
-
-const playBootChime = () => {
-  if (isMuted.value) return;
-  try {
-    const ctx = getAudioContext();
-    const now = ctx.currentTime;
-    
-    // Play a dual chord chime (C5 & G5) that sweeps up
-    const freqs = [523.25, 783.99]; // C5, G5
-    
-    freqs.forEach((freq, index) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq - 100, now + index * 0.08);
-      osc.frequency.exponentialRampToValueAtTime(freq, now + 0.15 + index * 0.08);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.4 + index * 0.08);
-      
-      gain.gain.setValueAtTime(0, now + index * 0.08);
-      gain.gain.linearRampToValueAtTime(0.015, now + 0.05 + index * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6 + index * 0.08);
-      
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      
-      osc.start(now + index * 0.08);
-      osc.stop(now + 0.7 + index * 0.08);
-    });
-  } catch (e) {
-    console.warn("SFX error", e);
+    // Ignore audio context autoplay restrictions
   }
 };
 
@@ -139,6 +103,5 @@ export function useAudioSynth() {
     playClick,
     playKey,
     playThemeChirp,
-    playBootChime
   };
 }

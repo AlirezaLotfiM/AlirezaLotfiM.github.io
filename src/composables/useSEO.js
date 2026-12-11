@@ -1,10 +1,10 @@
 const siteUrl = "https://alirezalotfimoghaddam.ir";
-const siteName = "علیرضا لطفی | Alireza Lotfi";
+const siteName = "علیرضا لطفی مقدم | Alireza Lotfi";
 const defaultTitle =
   "علیرضا لطفی (لطفی مقدم) | Alireza Lotfi — Software Engineer";
 const defaultDescription =
-  "پورتفولیوی علیرضا لطفی (لطفی مقدم)، مهندس نرم‌افزار با تمرکز بر C#، ASP.NET Core، WPF، طراحی API و سیستم‌های توزیع‌شده.";
-const defaultImage = `${siteUrl}/Damoon-d.jpg`;
+  "پورتفولیوی علیرضا لطفی مقدم، مهندس نرم‌افزار با تمرکز بر C#، ASP.NET Core، WPF، سامانه‌های نوبت‌دهی و ارتباط با سخت‌افزار.";
+const defaultImage = `${siteUrl}/og-banner.png`;
 
 const upsertMeta = (selector, attributes) => {
   if (typeof document === "undefined") return;
@@ -116,24 +116,10 @@ export function useSEO() {
     setStructuredData(structuredData);
   };
 
-  const setPageTitle = (title) =>
-    setSEO({ title: title ? `${title} | ${siteName}` : defaultTitle });
-
-  const setMetaDescription = (description) =>
-    upsertMeta('meta[name="description"]', {
-      name: "description",
-      content: description || defaultDescription,
-    });
-
-  const resetSEO = () => setSEO();
-
   return {
     defaultDescription,
     defaultTitle,
     setSEO,
-    setPageTitle,
-    setMetaDescription,
-    resetSEO,
     siteName,
     siteUrl,
   };

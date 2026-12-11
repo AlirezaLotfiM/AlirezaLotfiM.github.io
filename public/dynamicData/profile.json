@@ -1,66 +1,27 @@
 {
-  "name": "علیرضا لطفی‌مقدم",
-  "role": "Software Expert",
+  "name": "علیرضا لطفی مقدم",
+  "nameEn": "Alireza Lotfi Moghaddam",
+  "shortName": "علیرضا لطفی",
+  "alias": "Damoon",
+  "role": "مهندس نرم‌افزار (.NET & Backend)",
+  "roleEn": "Software Engineer (.NET & Backend)",
   "githubUser": "AlirezaLotfiM",
   "avatarUrl": "/Damoon-d.jpg",
-  "titles": [
-    "Software Engineer",
-    ".NET & Desktop Developer",
-    "Database Enthusiast",
-    "Backend Developer"
-  ],
-  "bio": "توسعه‌دهنده نرم‌افزار با +۵ سال سابقه فعالیت در شرکت نداپرداز انفورماتیک (از سال ۱۴۰۰) و اکوسیستم C#؛ آماده همکاری پروژه‌ای و دورکاری با تمرکز بر ساخت سرویس‌های پایدار و تمیز.",
-  "badges": [
-    "Backend",
-    "API Design",
-    "Database",
-    "Hardware & Kiosks"
-  ],
-  "cardEmail": "hi@alirz.ir",
-  "identityCard": {
-    "eyebrow": "Available for Projects",
-    "role": "Software Engineer",
-    "bio": "توسعه‌دهنده نرم‌افزار با +۵ سال سابقه فعالیت در شرکت نداپرداز (از سال ۱۴۰۰) و اکوسیستم .NET؛ آماده همکاری پروژه‌ای و تمام‌وقت.",
-    "focus": "ASP.NET Core",
-    "email": "hi@alirz.ir",
-    "badges": [
-      "Backend",
-      "API Design",
-      "Database"
-    ],
-    "enterLabel": "ورود به داشبورد",
-    "resumeLabel": "رزومه"
-  },
-  "quickActions": [
-    "ship backend modules",
-    "design resilient APIs",
-    "profile SQL queries"
-  ],
-  "shipping": "Core backend and internal platform modules for operational teams.",
-  "stackSummary": "C# / ASP.NET Core / SQL / WPF / Vue.js / Realtime & Messaging",
-  "stackModules": [
-    {
-      "label": "shipping",
-      "value": "Operational backends & APIs"
-    },
-    {
-      "label": "core stack",
-      "value": "C#, .NET, SQL, WPF, Vue.js"
-    },
-    {
-      "label": "learning",
-      "value": "Dapr, K8s, RabbitMQ"
-    }
-  ],
+  "avatarWebpUrl": "/Damoon-d.webp",
+  "location": "تهران",
+  "statusText": "نداپرداز و بیودارو • تهران",
+  "heroHeadline": "مهندس نرم‌افزار در اکوسیستم .NET؛ با تمرکز بر سامانه‌های نوبت‌دهی، نرم‌افزارهای دسکتاپ و وب، و ارتباط با سخت‌افزار.",
+  "heroSubtext": "از سال ۱۴۰۰ در شرکت نداپرداز انفورماتیک روی توسعه و پشتیبانی نرم‌افزارهای نوبت‌دهی و مدیریت صفِ مستقر در شعب بانک‌ها (ملت، آینده و شهر) کار می‌کنم؛ نرم‌افزارهایی که به‌صورت محلی در هر شعبه اجرا می‌شوند و پایداری کیوسک نوبت‌گیری، کلاینت‌های باجه، نمایشگر سالن و ارتباط با تجهیزات سخت‌افزاری در کارکرد روزمره آن‌ها نقش کلیدی دارد.",
+  "bio": "مهندس نرم‌افزار با بیش از ۵ سال تجربه عملی در توسعه و نگهداری برنامه‌های دسکتاپ (WPF)، وب‌سرویس‌های بک‌اند (ASP.NET Core)، طراحی پایگاه‌داده (SQL Server) و یکپارچه‌سازی سخت‌افزارهای جانبی (پورت سریال RS-485، چاپگرهای حرارتی و سنسورهای اثر انگشت). دارای کارشناسی ارشد مهندسی کامپیوتر (نرم‌افزار) از دانشگاه علم و صنعت ایران و علاقه‌مند به طراحی سیستم‌های پایدار، معماری‌های پیام‌محور و استفاده هدفمند از ابزارهای هوش مصنوعی در مهندسی نرم‌افزار.",
   "contact": {
     "email": "hi@alirz.ir",
     "linkedin": "https://linkedin.com/in/alireza-lotfi-moghaddam-378a8018a",
+    "linkedinHandle": "alireza-lotfi-moghaddam",
     "telegramUrl": "https://t.me/DAMOON_X",
-    "telegramId": "@DAMOON_X"
-  },
-  "learning": {
-    "focus": "Dapr & K8s",
-    "reading": "DDIA"
+    "telegramId": "@DAMOON_X",
+    "githubUrl": "https://github.com/AlirezaLotfiM",
+    "githubHandle": "@AlirezaLotfiM",
+    "website": "alirezalotfimoghaddam.ir"
   },
   "resumeUrl": "/MyResume.pdf"
 }

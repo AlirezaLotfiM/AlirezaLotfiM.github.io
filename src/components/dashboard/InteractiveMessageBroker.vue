@@ -44,7 +44,7 @@ const stages = [
   {
     num: '۰۲',
     badge: 'FIFO Enqueue',
-    mobileBadge: 'صف‌بندی FIFO',
+    mobileBadge: 'صف FIFO',
     title: 'پرده دوم: جذب فشار بار و صف‌بندی ترتیبی (Buffer)',
     desc: 'پیام‌ها در حافظه برخط کارگزار به ترتیب دقیق ورود (FIFO) چیده می‌شوند. اگر سرویس‌های بک‌اند یا دیتابیس کند شوند، سیستم قفل نمی‌شود و صف بار ورودی را بدون هدررفت مهار می‌کند.',
     metrics: [
@@ -56,7 +56,7 @@ const stages = [
   {
     num: '۰۳',
     badge: 'ACK Delivery',
-    mobileBadge: 'تحویل و تایید',
+    mobileBadge: 'تحویل ACK',
     title: 'پرده سوم: تحویل تضمینی و تاییدیه پردازش (ACK Delivery)',
     desc: 'مصرف‌کننده بسته اول را از سرِ صف دریافت می‌کند. تنها پس از پردازش موفق، سیگنال تایید (ACK) ارسال می‌شود و بسته از صف خارج می‌گردد. پیام‌های بعدی آماده پردازش می‌شوند.',
     metrics: [
@@ -329,7 +329,7 @@ const packet3Opacity = computed(() => {
              THE ISOMETRIC WIREFRAME VISUAL STAGE (SVG)
              ═══════════════════════════════════════════════ -->
         <div class="visual-canvas-box">
-          <svg class="iso-svg" viewBox="0 0 840 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="iso-svg" viewBox="50 112 740 160" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="pipeGlow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8" />
@@ -952,7 +952,9 @@ const packet3Opacity = computed(() => {
   width: 100%;
   max-width: 800px;
   height: auto;
-  min-height: 200px;
+  min-height: 0;
+  max-height: 215px;
+  display: block;
   overflow: visible;
 }
 
@@ -1334,6 +1336,8 @@ const packet3Opacity = computed(() => {
   background: rgba(56, 189, 248, 0.1);
   border: 1px solid rgba(56, 189, 248, 0.25);
   color: var(--neon);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .is-paper .mono-status-chip {
@@ -1501,10 +1505,11 @@ const packet3Opacity = computed(() => {
   .stepper-btn {
     flex: 1;
     justify-content: center;
-    padding: 5px 4px;
+    padding: 5px 6px;
     font-size: 0.72rem;
     gap: 4px;
     border-radius: 6px;
+    white-space: nowrap;
   }
 
   .step-idx {

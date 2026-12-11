@@ -10,6 +10,7 @@ const APP_SHELL = [
   '/index.html',
   '/manifest.json',
   '/Damoon-d.jpg',
+  '/Damoon-d.webp',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/offline.html',
@@ -20,7 +21,6 @@ const APP_SHELL = [
   '/dynamicData/projects.json',
   '/dynamicData/experience.json',
   '/dynamicData/skills.json',
-  '/dynamicData/techStack.json',
   PEYDA_FONT_URL
 ];
 
