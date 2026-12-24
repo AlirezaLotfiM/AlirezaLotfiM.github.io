@@ -26,6 +26,16 @@ test('Right rail scrolls to the correct section even after expanding a project',
   await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
 });
 
+test('Right rail works before JavaScript is available', async ({browser, baseURL})=>{
+  const page=await browser.newPage({baseURL,javaScriptEnabled:false,viewport:{width:1366,height:768},reducedMotion:'reduce'});
+  await page.goto('/');
+  for(const id of ['sec-skills','sec-connect','sec-works','sec-hero']){
+    await page.locator('.toc-node-btn[href="#'+id+'"]').click();
+    await expect(page.locator('#'+id)).toBeInViewport();
+  }
+  await page.close();
+});
+
 test('Social previews are unique and resolve to real images',async ({page,request})=>{
   await page.goto('/');
   const urls = await page.locator('.work-toggle-btn').evaluateAll(els=>els.map(e=>e.pathname));

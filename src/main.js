@@ -10,12 +10,7 @@ const root = document.getElementById('app')
 const hydrate = root.dataset.prerendered === useI18n().currentLocale.value &&
   useTheme().isLight.value && !useAudioSynth().isMuted.value
 const app = hydrate ? createSSRApp(App) : createApp(App)
-// Let the browser finish painting the pre-rendered page before binding events.
-if (hydrate && globalThis.scheduler?.yield) {
-  globalThis.scheduler.yield().then(() => app.mount(root))
-} else {
-  app.mount(root)
-}
+app.mount(root)
 
 const showUpdateToast = (message) => {
   const existingToast = document.getElementById('app-update-toast')

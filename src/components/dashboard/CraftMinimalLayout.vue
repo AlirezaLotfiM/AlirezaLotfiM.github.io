@@ -92,6 +92,10 @@ const updateActiveSection = () => {
 // Sync Route <-> Expanded Project / Section Deep-Links
 const syncFromRoute = (nextRoute, isInitial = false) => {
   if (!nextRoute) return;
+  if (isInitial && document.getElementById(location.hash.slice(1))) {
+    scrollToElementById(location.hash.slice(1), false);
+    return;
+  }
   if (nextRoute.isProject && nextRoute.slug) {
     const exists = flagshipProjects.value.some((p) => p.slug === nextRoute.slug);
     if (exists) {
@@ -219,14 +223,14 @@ async function openCareerProject(id) {
          ═══════════════════════════════════════════════ -->
     <nav v-if="!english" class="floating-toc-rail" aria-label="فهرست بخش‌های صفحه">
       <div class="toc-rail-track">
-        <button
+        <a
           v-for="sec in navSections"
           :key="sec.id"
           :aria-controls="sec.id"
-          type="button"
+          :href="'#' + sec.id"
           class="toc-node-btn"
           :class="{ 'is-active': activeSectionId === sec.id }"
-          @click="scrollToSection(sec.id)"
+          @click.prevent="scrollToSection(sec.id)"
           :title="sec.title"
           :aria-current="activeSectionId === sec.id ? 'true' : 'false'"
         >
@@ -235,7 +239,7 @@ async function openCareerProject(id) {
             <span class="toc-num mono-font">{{ sec.number }}</span>
             <span class="toc-title">{{ sec.title }}</span>
           </span>
-        </button>
+        </a>
       </div>
 
       <button
@@ -666,11 +670,13 @@ async function openCareerProject(id) {
 }
 
 .toc-node-btn {
+  text-decoration: none;
+  font-size: .85rem;
   background: none;
   border: none;
   padding: 4px 0;
   min-height: 36px;
-  min-width: 40px;
+  width: 40px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -705,6 +711,8 @@ async function openCareerProject(id) {
 }
 
 .toc-label-pill {
+  position: absolute;
+  right: 36px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -726,6 +734,7 @@ async function openCareerProject(id) {
 .toc-node-btn:hover .toc-label-pill,
 .toc-node-btn.is-active .toc-label-pill {
   opacity: 1;
+  pointer-events: auto;
   transform: translateX(0);
 }
 
@@ -1580,8 +1589,8 @@ async function openCareerProject(id) {
 }
 @media (min-width:1161px) and (max-width:1320px) {
   .floating-toc-rail { right: 12px; }
-  .toc-label-pill { position:absolute; right:36px; }
-  .toc-node-btn.is-active:not(:hover):not(:focus-visible) .toc-label-pill { opacity:0; }
+
+  .toc-node-btn.is-active:not(:hover):not(:focus-visible) .toc-label-pill { opacity:0; pointer-events:none; }
 }
 @media (max-height:540px) {
   .toc-rail-track { gap:0; }
