@@ -2,7 +2,7 @@
 
 > Detailed technical context for Alireza Lotfi Moghaddam (Damoon), Software Engineer specializing in C#, .NET, ASP.NET Core, WPF desktop software, SQL Server, queue management systems, and hardware integration.
 
-Canonical URL: https://alirezalotfimoghaddam.ir/
+Canonical URL: https://alirz.ir/
 
 ---
 
@@ -14,11 +14,11 @@ Canonical URL: https://alirezalotfimoghaddam.ir/
 - **Education**: M.Sc. in Computer Engineering (Software), Iran University of Science and Technology (IUST), Tehran (GPA: 17.28/20)
 - **Location**: Tehran, Iran
 - **Email**: hi@alirz.ir
-- **Website**: https://alirezalotfimoghaddam.ir/
+- **Website**: https://alirz.ir/
 - **GitHub**: https://github.com/AlirezaLotfiM
 - **LinkedIn**: https://linkedin.com/in/alireza-lotfi-moghaddam-378a8018a
 - **Telegram**: https://t.me/DAMOON_X (@DAMOON_X)
-- **Resume**: https://alirezalotfimoghaddam.ir/resume/ (Printable Web CV) | https://alirezalotfimoghaddam.ir/MyResume.pdf (PDF)
+- **Resume**: https://alirz.ir/resume/ (Printable Web CV) | https://alirz.ir/MyResume.pdf (PDF)
 
 ---
 
@@ -38,7 +38,7 @@ Canonical URL: https://alirezalotfimoghaddam.ir/
 - **Organization**: Biodaru Plasma Donation Centers (Spring 2024 — Present)
 - **Architecture**: ASP.NET Core backend + SignalR real-time hubs + Vue.js 3 web client + local WPF hardware agent (`127.0.0.1`) communicating with Suprema fingerprint scanners (compact binary template matching instead of storing raw Base64 images) and WIA document scanners across a structured 9-stage donor queue workflow.
 
-### 2.3 Nava Music Player (`nava-music-player`)
+### 2.3 Lyra Music Player (`lyra-music-player`)
 - **Type**: Personal cross-platform app built with Flutter / Dart and AI-assisted development workflows.
 - **Platforms**: Android (published on Cafe Bazaar & Myket as `com.damoon.nava.music`) and Windows desktop.
 - **Features**: Background playback via `JustAudio` & `AudioService`, time-synced lyrics, local library organization, and OLED/custom themes.
@@ -55,7 +55,7 @@ Canonical URL: https://alirezalotfimoghaddam.ir/
 
 ## 3. Public JSON Endpoints
 
-- `https://alirezalotfimoghaddam.ir/dynamicData/profile.json`
-- `https://alirezalotfimoghaddam.ir/dynamicData/projects.json`
-- `https://alirezalotfimoghaddam.ir/dynamicData/experience.json`
-- `https://alirezalotfimoghaddam.ir/dynamicData/skills.json`
+- `https://alirz.ir/dynamicData/profile.json`
+- `https://alirz.ir/dynamicData/projects.json`
+- `https://alirz.ir/dynamicData/experience.json`
+- `https://alirz.ir/dynamicData/skills.json`

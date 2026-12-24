@@ -3,6 +3,9 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useAudioSynth } from '../../composables/useAudioSynth';
 import { useTheme } from '../../composables/useTheme';
 
+const props = defineProps({ english: Boolean });
+const local = (fa, en) => props.english ? en : fa;
+
 const { playClick, playKey } = useAudioSynth();
 const { isDark, isPaper, isLight } = useTheme();
 
@@ -30,48 +33,48 @@ watch(activeStage, (newStage, oldStage) => {
 
 const stages = [
   {
-    num: '۰۱',
+    num: local('۰۱', "01"),
     badge: 'AMQP Binding',
-    mobileBadge: 'اتصال امن',
-    title: 'پرده اول: اتصال امن و ناهمگام (AMQP Binding)',
-    desc: 'تولیدکننده پیام (Publisher) و مصرف‌کننده (Consumer) به صورت مستقیم با یکدیگر در ارتباط نیستند؛ هر دو از طریق یک کانال امن با Message Broker نشست برقرار می‌کنند تا کوپلینگ زمانی و مکانی حذف شود.',
+    mobileBadge: local('اتصال امن', "Connect"),
+    title: local('پرده اول: اتصال امن و ناهمگام (AMQP Binding)', "1. Connecting through AMQP"),
+    desc: local('تولیدکننده پیام (Publisher) و مصرف‌کننده (Consumer) به صورت مستقیم با یکدیگر در ارتباط نیستند؛ هر دو از طریق یک کانال امن با Message Broker نشست برقرار می‌کنند تا کوپلینگ زمانی و مکانی حذف شود.', "The publisher and consumer each open a channel to the broker. They can exchange messages without a direct connection or a shared schedule."),
     metrics: [
-      { label: 'پروتکل', val: 'AMQP 0-9-1' },
-      { label: 'وضعیت کانال', val: 'Connected' },
-      { label: 'کوپلینگ کلاینت', val: 'Decoupled' }
+      { label: local('پروتکل', "Protocol"), val: 'AMQP 0-9-1' },
+      { label: local('وضعیت کانال', "Channel"), val: 'Connected' },
+      { label: local('کوپلینگ کلاینت', "Clients"), val: 'Decoupled' }
     ]
   },
   {
-    num: '۰۲',
+    num: local('۰۲', "02"),
     badge: 'FIFO Enqueue',
-    mobileBadge: 'صف FIFO',
-    title: 'پرده دوم: جذب فشار بار و صف‌بندی ترتیبی (Buffer)',
-    desc: 'پیام‌ها در حافظه برخط کارگزار به ترتیب دقیق ورود (FIFO) چیده می‌شوند. اگر سرویس‌های بک‌اند یا دیتابیس کند شوند، سیستم قفل نمی‌شود و صف بار ورودی را بدون هدررفت مهار می‌کند.',
+    mobileBadge: local('صف FIFO', "Buffer"),
+    title: local('پرده دوم: جذب فشار بار و صف‌بندی ترتیبی (Buffer)', "2. Buffering a burst of messages"),
+    desc: local('پیام‌ها در حافظه برخط کارگزار به ترتیب دقیق ورود (FIFO) چیده می‌شوند. اگر سرویس‌های بک‌اند یا دیتابیس کند شوند، سیستم قفل نمی‌شود و صف بار ورودی را بدون هدررفت مهار می‌کند.', "The broker holds messages in arrival order. In this example, the producer can continue sending while a slower consumer works through the backlog."),
     metrics: [
-      { label: 'عمق صف جاری', val: '۳ بسته در بافر' },
-      { label: 'نظم توزیع', val: 'Strict FIFO' },
-      { label: 'پایداری داده', val: 'Disk / Memory' }
+      { label: local('عمق صف جاری', "Queue depth"), val: local('۳ بسته در بافر', "3 messages") },
+      { label: local('نظم توزیع', "Order"), val: 'Strict FIFO' },
+      { label: local('پایداری داده', "Storage"), val: 'Disk / Memory' }
     ]
   },
   {
-    num: '۰۳',
+    num: local('۰۳', "03"),
     badge: 'ACK Delivery',
-    mobileBadge: 'تحویل ACK',
-    title: 'پرده سوم: تحویل تضمینی و تاییدیه پردازش (ACK Delivery)',
-    desc: 'مصرف‌کننده بسته اول را از سرِ صف دریافت می‌کند. تنها پس از پردازش موفق، سیگنال تایید (ACK) ارسال می‌شود و بسته از صف خارج می‌گردد. پیام‌های بعدی آماده پردازش می‌شوند.',
+    mobileBadge: local('تحویل ACK', "Acknowledge"),
+    title: local('پرده سوم: تحویل تضمینی و تاییدیه پردازش (ACK Delivery)', "3. Acknowledging a delivery"),
+    desc: local('مصرف‌کننده بسته اول را از سرِ صف دریافت می‌کند. تنها پس از پردازش موفق، سیگنال تایید (ACK) ارسال می‌شود و بسته از صف خارج می‌گردد. پیام‌های بعدی آماده پردازش می‌شوند.', "The consumer takes the oldest message and acknowledges it after processing succeeds. The broker can then remove it. An unacknowledged message can be delivered again."),
     metrics: [
-      { label: 'بسته پردازش', val: 'P01 (ACK 200)' },
-      { label: 'تضمین تحویل', val: 'At-Least-Once' },
-      { label: 'بسته‌های نوبت', val: '۲ بسته باقی' }
+      { label: local('بسته پردازش', "Processed"), val: 'P01 (ACK 200)' },
+      { label: local('تضمین تحویل', "Delivery"), val: 'At-Least-Once' },
+      { label: local('بسته‌های نوبت', "Queue depth"), val: local('۲ بسته باقی', "2 remaining") }
     ]
   }
 ];
 
 // Packets definition for visualization
 const packets = [
-  { id: 'p1', code: 'P01', label: 'رویداد تراکنشی #842', color: '#38bdf8' },
-  { id: 'p2', code: 'P02', label: 'لاگ اثرانگشت بیومتریک', color: '#818cf8' },
-  { id: 'p3', code: 'P03', label: 'رویداد فیش کیوسک', color: '#34d399' }
+  { id: 'p1', code: 'P01', label: local('رویداد تراکنشی #842', "Transaction #842"), color: '#38bdf8' },
+  { id: 'p2', code: 'P02', label: local('لاگ اثرانگشت بیومتریک', "Fingerprint event"), color: '#818cf8' },
+  { id: 'p3', code: 'P03', label: local('رویداد فیش کیوسک', "Kiosk ticket"), color: '#34d399' }
 ];
 
 // Smooth progress transition helper
@@ -174,7 +177,7 @@ onUnmounted(() => {
   cancelAnimationFrame(stageTransitionRaf);
 });
 
-const persianNumbers = ['۱', '۲', '۳'];
+const stageNumbers = props.english ? ['1', '2', '3'] : ['۱', '۲', '۳'];
 
 // Stage interpolation helpers
 const stageProgressNormalized = computed(() => {
@@ -279,7 +282,7 @@ const packet3Opacity = computed(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="scrolly-container" dir="rtl">
+  <div ref="containerRef" class="scrolly-container" :dir="english ? 'ltr' : 'rtl'">
     <!-- Pinned Visual Stage -->
     <div class="sticky-viewport">
       <div class="explorable-card" :class="{ 'is-dark': isDark, 'is-light': isLight, 'is-paper': isPaper }">
@@ -287,8 +290,8 @@ const packet3Opacity = computed(() => {
         <!-- Header Ribbon -->
         <div class="card-masthead">
           <div class="masthead-title-col">
-            <span class="mono-badge">EXPLORABLE SYSTEM ARCHITECTURE • ۰۱</span>
-            <h3 class="explorable-heading">آناتومی یک Message Broker: از انتشار تا مصرف (FIFO)</h3>
+            <span class="mono-badge">{{ local('EXPLORABLE SYSTEM ARCHITECTURE • ۰۱', 'EXPLORABLE SYSTEM ARCHITECTURE • 01') }}</span>
+            <h3 class="explorable-heading">{{ local('آناتومی یک Message Broker: از انتشار تا مصرف (FIFO)', 'How a FIFO message broker works') }}</h3>
           </div>
           <div class="masthead-controls-wrap">
             <!-- Auto-Play Simulation Trigger Button -->
@@ -297,28 +300,32 @@ const packet3Opacity = computed(() => {
               class="autoplay-pill-btn"
               :class="{ 'is-active': isAutoPlaying, 'is-ended': currentProgress >= 0.98 && !isAutoPlaying }"
               @click="toggleAutoPlay"
-              :title="isAutoPlaying ? 'توقف اجرای خودکار' : 'اجرای خودکار سناریوی کامل'"
+              :title="isAutoPlaying ? local('توقف اجرای خودکار', 'Pause') : local('اجرای خودکار سناریوی کامل', 'Play simulation')"
             >
               <span class="autoplay-status-dot"></span>
               <span class="autoplay-btn-icon">{{ isAutoPlaying ? '❚❚' : (currentProgress >= 0.98 ? '↺' : '▶') }}</span>
               <span class="autoplay-btn-label">
-                {{ isAutoPlaying ? 'توقف شبیه‌سازی' : (currentProgress >= 0.98 ? 'شروع مجدد از ابتدا' : (currentProgress > 0.08 ? 'ادامه شبیه‌سازی' : 'اجرای خودکار')) }}
+                {{ isAutoPlaying ? local('توقف شبیه‌سازی', 'Pause') : currentProgress >= 0.98 ? local('شروع مجدد از ابتدا', 'Replay') : currentProgress > 0.08 ? local('ادامه شبیه‌سازی', 'Resume') : local('اجرای خودکار', 'Play') }}
               </span>
             </button>
 
             <div
               ref="scrubberRailRef"
               class="progress-indicator interactive-scrubber"
+              role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"
+              :aria-valuenow="Math.round(currentProgress * 100)"
+              :aria-label="local('پیشرفت شبیه‌سازی', 'Simulation progress')"
+              @keydown.left.prevent="nextStage" @keydown.right.prevent="prevStage"
               @click="handleScrubberClick"
-              title="کلیک برای پرش به هر نقطه از شبیه‌سازی"
+              :title="local('کلیک برای پرش به هر نقطه از شبیه‌سازی', 'Jump to a point in the simulation')"
             >
-              <span class="stage-label">
-                <span v-if="isAutoPlaying" class="live-pulse-txt">🔴 زنده:</span>
-                <span>مرحله</span>
-                <span class="stage-num-highlight">{{ persianNumbers[activeStage] }}</span>
-                <span>از ۳</span>
+              <span class="stage-label" :dir="english ? 'ltr' : 'rtl'">
+                <span v-if="isAutoPlaying" class="live-pulse-txt">{{ local('🔴 زنده:', 'Live') }}</span>
+                <span>{{ local('مرحله', 'Stage') }}</span>
+                <span class="stage-num-highlight">{{ stageNumbers[activeStage] }}</span>
+                <span>{{ local('از ۳', 'of 3') }}</span>
               </span>
-              <div class="progress-bar-rail">
+              <div class="progress-bar-rail" dir="rtl">
                 <div class="progress-bar-fill" :style="{ width: `${Math.round(currentProgress * 100)}%` }"></div>
               </div>
             </div>
@@ -374,7 +381,7 @@ const packet3Opacity = computed(() => {
 
               <!-- Node Label -->
               <text x="0" y="58" class="node-txt-title">Publisher</text>
-              <text x="0" y="74" class="node-txt-sub mono-font">تولیدکننده رویداد</text>
+              <text x="0" y="74" class="node-txt-sub mono-font">{{ local('تولیدکننده رویداد', 'Publisher') }}</text>
             </g>
 
             <!-- ── NODE 02: THE QUEUE BUFFER (Center) ── -->
@@ -389,7 +396,7 @@ const packet3Opacity = computed(() => {
 
               <!-- Node Label -->
               <text x="0" y="62" class="node-txt-title">Message Broker</text>
-              <text x="0" y="78" class="node-txt-sub mono-font">صَف رویدادها (FIFO)</text>
+              <text x="0" y="78" class="node-txt-sub mono-font">{{ local('صَف رویدادها (FIFO)', 'FIFO queue') }}</text>
             </g>
 
             <!-- ── NODE 03: CONSUMER (Left side) ── -->
@@ -410,7 +417,7 @@ const packet3Opacity = computed(() => {
 
               <!-- Node Label -->
               <text x="0" y="58" class="node-txt-title">Consumer</text>
-              <text x="0" y="74" class="node-txt-sub mono-font">مصرف‌کننده و ایجنت</text>
+              <text x="0" y="74" class="node-txt-sub mono-font">{{ local('مصرف‌کننده و ایجنت', 'Consumer') }}</text>
             </g>
 
             <!-- ═══════════════════════════════════════════════
@@ -488,15 +495,15 @@ const packet3Opacity = computed(() => {
              ═══════════════════════════════════════════════ -->
         <div class="narrative-footer">
           <!-- Step Switcher Tabs with Navigation Arrows -->
-          <div class="stage-stepper-pills">
+          <div class="stage-stepper-pills" dir="rtl">
             <!-- Right button (in RTL): Previous Stage (moves rightward toward ۰۱) -->
             <button
               type="button"
               class="stepper-arrow-btn"
               @click="prevStage"
               :disabled="activeStage === 0"
-              title="مرحله قبلی (بازگشت به راست)"
-              aria-label="مرحله قبلی"
+              :title="local('مرحله قبلی (بازگشت به راست)', 'Previous stage')"
+              :aria-label="local('مرحله قبلی', 'Previous stage')"
             >
               <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -521,8 +528,8 @@ const packet3Opacity = computed(() => {
               class="stepper-arrow-btn"
               @click="nextStage"
               :disabled="activeStage === stages.length - 1"
-              title="مرحله بعدی (پیشروی به چپ)"
-              aria-label="مرحله بعدی"
+              :title="local('مرحله بعدی (پیشروی به چپ)', 'Next stage')"
+              :aria-label="local('مرحله بعدی', 'Next stage')"
             >
               <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 18 9 12 15 6"></polyline>

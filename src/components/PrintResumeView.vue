@@ -1,4 +1,7 @@
 <script setup>
+import EnglishResume from './EnglishResume.vue';
+import { useI18n } from '../composables/useI18n';
+const { isRtl, toggleLocale } = useI18n();
 import { computed } from 'vue';
 import { usePortfolio } from '../composables/usePortfolio';
 import { useNavigation } from '../composables/useNavigation';
@@ -43,36 +46,14 @@ const researchThesis = {
 </script>
 
 <template>
-  <div class="cv-wrapper">
-    <!-- Top Action Bar (Hidden in Print) -->
-    <header class="no-print cv-toolbar">
-      <div class="toolbar-info">
-        <span class="badge" dir="ltr">A4 Printable CV</span>
-        <span class="text">نسخه متنی و قابل چاپ رزومه (هماهنگ با محتوای سایت)</span>
-      </div>
-      <div class="toolbar-buttons">
-        <a :href="lastNonResumePath || '/'" @click="goBackFromResume($event)" class="btn-back">
-          ➜ بازگشت به پورتفولیو
-        </a>
-        <a
-          v-if="resumeUrl"
-          :href="resumeUrl"
-          target="_blank"
-          rel="noopener"
-          class="btn-pdf"
-        >
-          دانلود فایل PDF ↗
-        </a>
-        <button type="button" class="btn-print" @click="printResume">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <polyline points="6 9 6 2 18 2 18 9"></polyline>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-            <rect x="6" y="14" width="12" height="8"></rect>
-          </svg>
-          <span>پرینت / ذخیره A4</span>
-        </button>
-      </div>
-    </header>
+  <EnglishResume v-if="!isRtl" :contact="profile.contact" @print="printResume" @language="toggleLocale" />
+  <div v-else class="cv-wrapper" lang="fa" dir="rtl">
+    <nav class="resume-actions no-print" aria-label="گزینه‌های رزومه">
+      <a class="btn-back" :href="lastNonResumePath || '/'" @click="goBackFromResume($event)">→ بازگشت به سایت</a>
+      <button lang="en" @click="toggleLocale">English</button>
+      <a v-if="resumeUrl" :href="resumeUrl" target="_blank" rel="noopener">دانلود PDF ↗</a>
+      <button class="print-action" @click="printResume">چاپ یا ذخیرهٔ <bdi lang="en">PDF</bdi></button>
+    </nav>
 
     <!-- Master A4 Printable Document Container -->
     <article class="cv-document">
@@ -112,7 +93,7 @@ const researchThesis = {
           </div>
           <div class="c-item" dir="ltr">
             <span class="c-label">Website:</span>
-            <a href="https://alirezalotfimoghaddam.ir" target="_blank" rel="noopener">{{ profile.contact.website }}</a>
+            <a href="https://alirz.ir" target="_blank" rel="noopener">{{ profile.contact.website }}</a>
           </div>
           <div class="c-item" dir="ltr">
             <span class="c-label">GitHub:</span>
@@ -267,6 +248,47 @@ const researchThesis = {
   </div>
 </template>
 
+<style>
+.resume-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 0;
+  color: var(--text-main);
+}
+.resume-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: 44px;
+  padding: 8px 16px;
+  font: 600 15px/1.5 "Inter CV", system-ui, sans-serif;
+  letter-spacing: -.01em;
+  text-decoration: none;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.resume-actions :is(a, button):lang(fa) {
+  font: 650 16px/1.5 "Peyda", Tahoma, sans-serif;
+  letter-spacing: normal;
+}
+.resume-actions bdi { font: 600 14px/1.5 "Inter CV", sans-serif; }
+.resume-actions a { margin-inline-end: auto; border-color: transparent; padding-inline: 4px; }
+.resume-actions .print-action { background: #10614f; color: #fff; border-color: transparent; }
+.resume-actions :is(a, button):hover { border-color: currentColor; }
+.resume-actions .print-action:hover { background: #064e40; }
+@media (max-width: 600px) {
+  .resume-actions { padding: 12px; gap: 8px; }
+  .resume-actions .print-action { width: 100%; }
+}
+@media print { .resume-actions { display: none; } }
+</style>
+
 <style scoped>
 .cv-wrapper {
   max-width: 960px;
@@ -277,89 +299,6 @@ const researchThesis = {
 }
 
 /* Toolbar */
-.cv-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 20px;
-  margin-bottom: 22px;
-  border-radius: 14px;
-  background: var(--panel-bg, #ffffff);
-  border: 1px solid var(--panel-border, #e2e8f0);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.toolbar-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.badge {
-  background: var(--neon, #2563eb);
-  color: #ffffff !important;
-  font-weight: 700;
-  font-size: 0.75rem;
-  padding: 4px 10px;
-  border-radius: 6px;
-}
-
-.text {
-  font-size: 0.85rem;
-  color: var(--text-secondary, #334155);
-}
-
-.toolbar-buttons {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.btn-back,
-.btn-pdf {
-  color: var(--text-secondary, #334155);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.85rem;
-  padding: 8px 14px;
-  border-radius: 9px;
-  background: var(--item-bg, #f8fafc);
-  border: 1px solid var(--panel-border, #cbd5e1);
-  transition: 0.2s;
-}
-
-.btn-back:hover,
-.btn-pdf:hover {
-  color: var(--text-main, #0f172a);
-  border-color: var(--neon, #2563eb);
-}
-
-.btn-print {
-  background: var(--neon, #2563eb);
-  color: #ffffff !important;
-  border: none;
-  padding: 9px 16px;
-  border-radius: 9px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: inherit;
-  font-size: 0.86rem;
-  transition: 0.2s;
-}
-
-.btn-print:hover {
-  transform: translateY(-1px);
-  opacity: 0.94;
-}
-
-/* Master A4 Document Paper */
 .cv-document {
   background: #ffffff;
   color: #1e293b;

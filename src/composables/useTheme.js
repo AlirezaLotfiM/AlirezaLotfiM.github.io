@@ -128,17 +128,16 @@ function initTheme() {
   const savedId = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_STORAGE_KEY) : null;
   if (savedId) {
     const found = themes.find(t => t.id === savedId);
+    if (found === themes[0]) return;
     if (found) applyTheme(found);
     else if (savedId === 'liquid-glass') applyTheme(themes[2]);
     else applyTheme(themes[0]);
   } else if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
     applyTheme(themes[2]); // Space Obsidian (Dark)
-  } else {
-    applyTheme(themes[0]); // Swiss Light
   }
 }
 
-initTheme();
+if (typeof document !== 'undefined') initTheme();
 
 export function useTheme() {
   const { playThemeChirp } = useAudioSynth();

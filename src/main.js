@@ -1,8 +1,21 @@
-import { createApp } from 'vue'
+import { createApp, createSSRApp } from 'vue'
 import './style.css'
 import App from './App.vue'
 
-createApp(App).mount('#app')
+import { useI18n } from './composables/useI18n'
+import { useTheme } from './composables/useTheme'
+import { useAudioSynth } from './composables/useAudioSynth'
+
+const root = document.getElementById('app')
+const hydrate = root.dataset.prerendered === useI18n().currentLocale.value &&
+  useTheme().isLight.value && !useAudioSynth().isMuted.value
+const app = hydrate ? createSSRApp(App) : createApp(App)
+// Let the browser finish painting the pre-rendered page before binding events.
+if (hydrate && globalThis.scheduler?.yield) {
+  globalThis.scheduler.yield().then(() => app.mount(root))
+} else {
+  app.mount(root)
+}
 
 const showUpdateToast = (message) => {
   const existingToast = document.getElementById('app-update-toast')
@@ -41,7 +54,7 @@ const showUpdateToast = (message) => {
 }
 
 const registerServiceWorker = async () => {
-  if (!('serviceWorker' in navigator)) return
+  if (!('serviceWorker' in navigator) || import.meta.env.DEV) return
 
   const hadController = Boolean(navigator.serviceWorker.controller)
   let isRefreshing = false

@@ -3,6 +3,9 @@ import { ref, computed, watch, onUnmounted } from 'vue';
 import { useAudioSynth } from '../../composables/useAudioSynth';
 import { useTheme } from '../../composables/useTheme';
 
+const props = defineProps({ english: Boolean });
+const local = (fa, en) => props.english ? en : fa;
+
 const { playClick, playKey } = useAudioSynth();
 const { isDark, isPaper, isLight } = useTheme();
 
@@ -30,44 +33,44 @@ watch(activeStage, (newStage, oldStage) => {
 
 const stages = [
   {
-    num: '۰۱',
+    num: local('۰۱', "01"),
     badge: 'Serial I/O Stream',
-    mobileBadge: 'ورودی سریال',
-    title: 'پرده اول: استریم بایت‌های سریال و وقفه سخت‌افزاری (RS485 / COM)',
-    desc: 'با لمس سنسور بیومتریک Suprema یا کلید استند نوبت، بایت‌های خام هگزادسیمال (STX، داده و چکسام CRC-16) بدون بافر ناپایدار از درگاه سریال ارسال می‌شوند. درایور نرم‌افزاری وظیفه بازسازی و مونتاژ تکه‌پکت‌های قطعه‌قطعه شده (Packet Reconstruction) را بر عهده دارد.',
+    mobileBadge: local('ورودی سریال', "Serial input"),
+    title: local('پرده اول: استریم بایت‌های سریال و وقفه سخت‌افزاری (RS485 / COM)', "1. Reading a serial frame"),
+    desc: local('با لمس سنسور بیومتریک Suprema یا کلید استند نوبت، بایت‌های خام هگزادسیمال (STX، داده و چکسام CRC-16) بدون بافر ناپایدار از درگاه سریال ارسال می‌شوند. درایور نرم‌افزاری وظیفه بازسازی و مونتاژ تکه‌پکت‌های قطعه‌قطعه شده (Packet Reconstruction) را بر عهده دارد.', "A fingerprint scan or kiosk button press sends a frame over the serial port. A read may return only part of the frame. The driver reassembles the bytes and checks the CRC before passing the event on."),
     metrics: [
-      { label: 'پروتکل سخت‌افزار', val: 'RS-485 / USB-COM' },
-      { label: 'نرخ انتقال داده', val: '115200 Baud' },
-      { label: 'صحت‌سنجی فریم', val: 'CRC-16 Checksum' }
+      { label: local('پروتکل سخت‌افزار', "Interface"), val: 'RS-485 / USB-COM' },
+      { label: local('نرخ انتقال داده', "Transfer rate"), val: '115200 Baud' },
+      { label: local('صحت‌سنجی فریم', "Frame validation"), val: 'CRC-16 Checksum' }
     ]
   },
   {
-    num: '۰۲',
+    num: local('۰۲', "02"),
     badge: 'Non-Blocking WPF',
-    mobileBadge: 'پردازش WPF',
-    title: 'پرده دوم: پردازش غیرمسدودکننده و تفکیک تردها در WPF',
-    desc: 'برای پیشگیری از قفل شدن رابط کاربری کیوسک لمسی، عملیات تطبیق الگوی اثر انگشت و شنود درگاه سریال در ترد پس‌زمینه (Background Task) اجرا می‌شود و نتیجه نهایی از طریق UI Dispatcher بدون افت فریم به صفحه نمایش منتقل می‌گردد.',
+    mobileBadge: local('پردازش WPF', "WPF worker"),
+    title: local('پرده دوم: پردازش غیرمسدودکننده و تفکیک تردها در WPF', "2. Keeping the touchscreen responsive"),
+    desc: local('برای پیشگیری از قفل شدن رابط کاربری کیوسک لمسی، عملیات تطبیق الگوی اثر انگشت و شنود درگاه سریال در ترد پس‌زمینه (Background Task) اجرا می‌شود و نتیجه نهایی از طریق UI Dispatcher بدون افت فریم به صفحه نمایش منتقل می‌گردد.', "A background task reads the serial port and processes the biometric data. The WPF dispatcher sends the result back to the interface so visitors can keep using the kiosk."),
     metrics: [
-      { label: 'پایداری کیوسک', val: '60 FPS بدون فریز' },
-      { label: 'تفکیک تردها', val: 'Task & Dispatcher' },
-      { label: 'مدیریت خطا', val: 'Port Auto-Recovery' }
+      { label: local('پایداری کیوسک', "Kiosk display"), val: local('60 FPS بدون فریز', "60 FPS target") },
+      { label: local('تفکیک تردها', "Thread handling"), val: 'Task & Dispatcher' },
+      { label: local('مدیریت خطا', "Recovery"), val: 'Port Auto-Recovery' }
     ]
   },
   {
-    num: '۰۳',
+    num: local('۰۳', "03"),
     badge: 'SignalR & ESC/POS',
-    mobileBadge: 'چاپ و سینک',
-    title: 'پرده سوم: ثبت نوبت، همگام‌سازی صف و چاپ مستقیم حرارتی',
-    desc: 'شماره نوبت در سرویس مدیریت صف و پایگاه‌داده SQL Server ثبت شده و وضعیت ایستگاه‌ها به‌روزرسانی می‌شود؛ هم‌زمان دستور بایتی ESC/POS به چاپگر حرارتی ارسال می‌گردد تا فیش نوبت صادر و در سالن اعلام شود.',
+    mobileBadge: local('چاپ و سینک', "Sync and print"),
+    title: local('پرده سوم: ثبت نوبت، همگام‌سازی صف و چاپ مستقیم حرارتی', "3. Updating the branch and printing a ticket"),
+    desc: local('شماره نوبت در سرویس مدیریت صف و پایگاه‌داده SQL Server ثبت شده و وضعیت ایستگاه‌ها به‌روزرسانی می‌شود؛ هم‌زمان دستور بایتی ESC/POS به چاپگر حرارتی ارسال می‌گردد تا فیش نوبت صادر و در سالن اعلام شود.', "SignalR carries the ticket event to the server, where it is recorded in SQL Server. The kiosk sends an ESC/POS command to the thermal printer while tellers and lobby displays receive the update."),
     metrics: [
-      { label: 'همگام‌سازی صف', val: 'LAN / SignalR' },
-      { label: 'پاسخ‌دهی محلی', val: 'بلادرنگ' },
-      { label: 'دستورات پرینتر', val: 'ESC/POS Direct Cut' }
+      { label: local('همگام‌سازی صف', "Queue updates"), val: 'LAN / SignalR' },
+      { label: local('پاسخ‌دهی محلی', "Local response"), val: local('بلادرنگ', "Real time") },
+      { label: local('دستورات پرینتر', "Printer commands"), val: 'ESC/POS Direct Cut' }
     ]
   }
 ];
 
-const persianNumbers = ['۱', '۲', '۳'];
+const stageNumbers = props.english ? ['1', '2', '3'] : ['۱', '۲', '۳'];
 
 // Stage progress normalized [0, 1] within active stage
 const stageProgressNormalized = computed(() => {
@@ -236,15 +239,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="scrolly-container" dir="rtl">
+  <div class="scrolly-container" :dir="english ? 'ltr' : 'rtl'">
     <div class="sticky-viewport">
       <div class="explorable-card" :class="{ 'is-dark': isDark, 'is-light': isLight, 'is-paper': isPaper }">
         
         <!-- Header Ribbon -->
         <div class="card-masthead">
           <div class="masthead-title-col">
-            <span class="mono-badge">HARDWARE-SOFTWARE PIPELINE • ۰۲</span>
-            <h3 class="explorable-heading">آناتومی پل سخت‌افزار و نرم‌افزار: از سنسور تا سرور بلادرنگ</h3>
+            <span class="mono-badge">{{ local('HARDWARE-SOFTWARE PIPELINE • ۰۲', 'HARDWARE-SOFTWARE PIPELINE • 02') }}</span>
+            <h3 class="explorable-heading">{{ local('آناتومی پل سخت‌افزار و نرم‌افزار: از سنسور تا سرور بلادرنگ', 'From sensor to server') }}</h3>
           </div>
           <div class="masthead-controls-wrap">
             <!-- Auto-Play Simulation Trigger Button -->
@@ -253,28 +256,32 @@ onUnmounted(() => {
               class="autoplay-pill-btn"
               :class="{ 'is-active': isAutoPlaying, 'is-ended': currentProgress >= 0.98 && !isAutoPlaying }"
               @click="toggleAutoPlay"
-              :title="isAutoPlaying ? 'توقف اجرای خودکار' : 'اجرای خودکار سناریوی کامل'"
+              :title="isAutoPlaying ? local('توقف اجرای خودکار', 'Pause') : local('اجرای خودکار سناریوی کامل', 'Play simulation')"
             >
               <span class="autoplay-status-dot"></span>
               <span class="autoplay-btn-icon">{{ isAutoPlaying ? '❚❚' : (currentProgress >= 0.98 ? '↺' : '▶') }}</span>
               <span class="autoplay-btn-label">
-                {{ isAutoPlaying ? 'توقف شبیه‌سازی' : (currentProgress >= 0.98 ? 'شروع مجدد از ابتدا' : (currentProgress > 0.08 ? 'ادامه شبیه‌سازی' : 'اجرای خودکار')) }}
+                {{ isAutoPlaying ? local('توقف شبیه‌سازی', 'Pause') : currentProgress >= 0.98 ? local('شروع مجدد از ابتدا', 'Replay') : currentProgress > 0.08 ? local('ادامه شبیه‌سازی', 'Resume') : local('اجرای خودکار', 'Play') }}
               </span>
             </button>
 
             <div
               ref="scrubberRailRef"
               class="progress-indicator interactive-scrubber"
+              role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"
+              :aria-valuenow="Math.round(currentProgress * 100)"
+              :aria-label="local('پیشرفت شبیه‌سازی', 'Simulation progress')"
+              @keydown.left.prevent="nextStage" @keydown.right.prevent="prevStage"
               @click="handleScrubberClick"
-              title="کلیک برای پرش به هر نقطه از شبیه‌سازی"
+              :title="local('کلیک برای پرش به هر نقطه از شبیه‌سازی', 'Jump to a point in the simulation')"
             >
-              <span class="stage-label">
-                <span v-if="isAutoPlaying" class="live-pulse-txt">🔴 زنده:</span>
-                <span>مرحله</span>
-                <span class="stage-num-highlight">{{ persianNumbers[activeStage] }}</span>
-                <span>از ۳</span>
+              <span class="stage-label" :dir="english ? 'ltr' : 'rtl'">
+                <span v-if="isAutoPlaying" class="live-pulse-txt">{{ local('🔴 زنده:', 'Live') }}</span>
+                <span>{{ local('مرحله', 'Stage') }}</span>
+                <span class="stage-num-highlight">{{ stageNumbers[activeStage] }}</span>
+                <span>{{ local('از ۳', 'of 3') }}</span>
               </span>
-              <div class="progress-bar-rail">
+              <div class="progress-bar-rail" dir="rtl">
                 <div class="progress-bar-fill" :style="{ width: `${Math.round(currentProgress * 100)}%` }"></div>
               </div>
             </div>
@@ -324,7 +331,7 @@ onUnmounted(() => {
               <circle cx="0" cy="-2" r="3" class="hw-scanner-core" />
 
               <!-- Node Label -->
-              <text x="0" y="58" class="node-txt-title">سخت‌افزار / سنسور</text>
+              <text x="0" y="58" class="node-txt-title">{{ local('سخت‌افزار / سنسور', 'Sensor') }}</text>
               <text x="0" y="74" class="node-txt-sub mono-font">Suprema & Kiosk RS485</text>
             </g>
 
@@ -341,7 +348,7 @@ onUnmounted(() => {
               <path d="M -15,-2 L 15,-2" class="dispatcher-bridge-line" />
 
               <!-- Node Label -->
-              <text x="0" y="62" class="node-txt-title">کلاینت دسکتاپ WPF</text>
+              <text x="0" y="62" class="node-txt-title">{{ local('کلاینت دسکتاپ WPF', 'WPF client') }}</text>
               <text x="0" y="78" class="node-txt-sub mono-font">Background Task & Dispatcher</text>
             </g>
 
@@ -356,7 +363,7 @@ onUnmounted(() => {
               <rect x="-10" y="-8" width="20" height="12" rx="2" class="thermal-receipt-icon" :class="{ 'is-printing': activeStage === 2 }" />
 
               <!-- Node Label -->
-              <text x="0" y="58" class="node-txt-title">سرور مرکزی و چاپگر</text>
+              <text x="0" y="58" class="node-txt-title">{{ local('سرور مرکزی و چاپگر', 'Server & printer') }}</text>
               <text x="0" y="74" class="node-txt-sub mono-font">SignalR Hub & ESC/POS</text>
             </g>
 
@@ -403,7 +410,7 @@ onUnmounted(() => {
               <rect x="-14" y="-12" width="28" height="24" rx="2" class="ticket-paper" />
               <line x1="-8" y1="-5" x2="8" y2="-5" class="ticket-line" />
               <line x1="-8" y1="0" x2="4" y2="0" class="ticket-line" />
-              <text x="0" y="8" class="ticket-num mono-font">#۸۴۲</text>
+              <text x="0" y="8" class="ticket-num mono-font">{{ local('#۸۴۲', '#842') }}</text>
             </g>
           </svg>
         </div>
@@ -413,15 +420,15 @@ onUnmounted(() => {
              ═══════════════════════════════════════════════ -->
         <div class="narrative-footer">
           <!-- Step Switcher Tabs with Navigation Arrows -->
-          <div class="stage-stepper-pills">
+          <div class="stage-stepper-pills" dir="rtl">
             <!-- Right button (in RTL): Previous Stage (moves rightward toward ۰۱) -->
             <button
               type="button"
               class="stepper-arrow-btn"
               @click="prevStage"
               :disabled="activeStage === 0"
-              title="مرحله قبلی (بازگشت به راست)"
-              aria-label="مرحله قبلی"
+              :title="local('مرحله قبلی (بازگشت به راست)', 'Previous stage')"
+              :aria-label="local('مرحله قبلی', 'Previous stage')"
             >
               <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -446,8 +453,8 @@ onUnmounted(() => {
               class="stepper-arrow-btn"
               @click="nextStage"
               :disabled="activeStage === stages.length - 1"
-              title="مرحله بعدی (پیشروی به چپ)"
-              aria-label="مرحله بعدی"
+              :title="local('مرحله بعدی (پیشروی به چپ)', 'Next stage')"
+              :aria-label="local('مرحله بعدی', 'Next stage')"
             >
               <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 18 9 12 15 6"></polyline>

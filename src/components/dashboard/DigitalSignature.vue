@@ -215,7 +215,6 @@ const handleSignatureClick = () => {
 };
 
 onMounted(() => {
-  measurePathLengths();
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
     finishImmediately();
     return;
@@ -229,6 +228,7 @@ onMounted(() => {
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting && !hasDrawnOnce.value) {
+          measurePathLengths();
           // Silent on automatic scroll arrival (avoid autoplay audio friction)
           triggerRewrite({ playSound: false, fromClick: false });
           if (observer) observer.disconnect();

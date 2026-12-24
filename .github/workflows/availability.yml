@@ -1,0 +1,35 @@
+name: Website availability
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Test and deploy portfolio"]
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check HTTPS and page content
+        shell: bash
+        run: |
+          set -euo pipefail
+          check() {
+            for attempt in 1 2 3; do
+              if curl --fail --silent --show-error --compressed --max-time 15 "https://alirz.ir$1" -o page.html && grep -Fq "$2" page.html; then
+                echo "OK $1"
+                return 0
+              fi
+              sleep 5
+            done
+            echo "::error::Failed health check for $1"
+            return 1
+          }
+          check / 'https://alirz.ir/#person'
+          check /en/ 'lang="en"'
+          check /resume/ 'https://alirz.ir/resume/'
+          check /sitemap.xml '<loc>https://alirz.ir/</loc>'

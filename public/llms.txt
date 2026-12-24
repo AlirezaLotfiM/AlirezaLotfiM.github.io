@@ -14,11 +14,11 @@ Alireza holds an M.Sc. in Computer Engineering (Software) from Iran University o
 
 ## Selected Projects
 
-- [Banking Branch Queue Management System (Nedapardaz)](https://alirezalotfimoghaddam.ir/projects/legacy-queue-systems/): Standalone, on-premise branch queue management software suite installed locally in bank branches (Mellat, Ayandeh, Shahr). Includes WPF touch ticketing kiosks, teller desk clients, TV hall audio/visual displays, RS-485 hardware bridges, and local SQL Server databases.
-- [Biodaru Plasma Center QMS & Biometric Verification](https://alirezalotfimoghaddam.ir/projects/biodaru-qms/): Web and desktop queue management system covering the 9-stage plasma donation workflow, integrating ASP.NET Core, SignalR, Vue 3, and a local WPF bridge for Suprema fingerprint template matching and WIA document scanning.
-- [Nava Music Player](https://alirezalotfimoghaddam.ir/projects/nava-music-player/): Personal cross-platform offline music player for Android and Windows built with Flutter/Dart and AI-assisted workflows, published on [Cafe Bazaar](https://cafebazaar.ir/app/com.damoon.nava.music) and [Myket](https://myket.ir/app/com.damoon.nava.music).
-- [NeuroFlow Async Messaging Prototype (R&D)](https://alirezalotfimoghaddam.ir/projects/neuroflow-platform/): Personal study and R&D prototype exploring asynchronous background job queues with .NET Worker Services, RabbitMQ, and Redis.
-- **Biodaru Employee Training & Online Exam Web App**: Internal organizational web application built with ASP.NET Core, Vue.js, and SQL Server for timed employee assessments and automated grading.
+- [Banking Branch Queue Management System (Nedapardaz)](https://alirz.ir/projects/legacy-queue-systems/): Standalone, on-premise branch queue management software suite installed locally in bank branches (Mellat, Ayandeh, Shahr). Includes WPF touch ticketing kiosks, teller desk clients, TV hall audio/visual displays, RS-485 hardware bridges, and local SQL Server databases.
+- [Biodaru Plasma Center QMS & Biometric Verification](https://alirz.ir/projects/biodaru-qms/): Web and desktop queue management system covering the 9-stage plasma donation workflow, integrating ASP.NET Core, SignalR, Vue 3, and a local WPF bridge for Suprema fingerprint template matching and WIA document scanning.
+- [Lyra Music Player](https://alirz.ir/lyra/): Personal cross-platform offline music player for Android and Windows built with Flutter/Dart and AI-assisted workflows (300+ installs), published on [Cafe Bazaar](https://cafebazaar.ir/app/com.damoon.nava.music) and [Myket](https://myket.ir/app/com.damoon.nava.music). ([Technical details](https://alirz.ir/projects/lyra-music-player/))
+- [NeuroFlow Async Messaging Prototype (R&D)](https://alirz.ir/projects/neuroflow-platform/): Personal study and R&D prototype exploring asynchronous background job queues with .NET Worker Services, RabbitMQ, and Redis.
+- [Biodaru Employee Training & Online Exam Web App](https://alirz.ir/projects/biodaroo-training-suite/): Internal organizational web application built with ASP.NET Core, Vue.js, and SQL Server for timed employee assessments and automated grading.
 
 ## Work Experience
 
@@ -27,16 +27,16 @@ Alireza holds an M.Sc. in Computer Engineering (Software) from Iran University o
 
 ## Machine-Readable Endpoints (JSON)
 
-- [Profile Metadata](https://alirezalotfimoghaddam.ir/dynamicData/profile.json)
-- [Projects Catalog](https://alirezalotfimoghaddam.ir/dynamicData/projects.json)
-- [Work Experience](https://alirezalotfimoghaddam.ir/dynamicData/experience.json)
-- [Skills Summary](https://alirezalotfimoghaddam.ir/dynamicData/skills.json)
+- [Profile Metadata](https://alirz.ir/dynamicData/profile.json)
+- [Projects Catalog](https://alirz.ir/dynamicData/projects.json)
+- [Work Experience](https://alirz.ir/dynamicData/experience.json)
+- [Skills Summary](https://alirz.ir/dynamicData/skills.json)
 
 ## Contact & Links
 
-- [Website](https://alirezalotfimoghaddam.ir/)
-- [Printable Resume (HTML/A4)](https://alirezalotfimoghaddam.ir/resume/)
-- [Download Resume (PDF)](https://alirezalotfimoghaddam.ir/MyResume.pdf)
+- [Website](https://alirz.ir/)
+- [Printable Resume (HTML/A4)](https://alirz.ir/resume/)
+- [Download Resume (PDF)](https://alirz.ir/MyResume.pdf)
 - [GitHub](https://github.com/AlirezaLotfiM)
 - [LinkedIn](https://linkedin.com/in/alireza-lotfi-moghaddam-378a8018a)
 - [Telegram](https://t.me/DAMOON_X)

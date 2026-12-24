@@ -1,13 +1,13 @@
-# Alireza Lotfi Moghaddam — Personal Website & Engineering Portfolio (v4.1.0)
+# Alireza Lotfi Moghaddam — Personal Website & Engineering Portfolio (v4.1.1)
 
-[![Version](https://img.shields.io/badge/Version-4.1.0-blue?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/Version-4.1.1-blue?style=flat-square)](package.json)
 [![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-7.x-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![.NET](https://img.shields.io/badge/.NET-C%23-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Website](https://img.shields.io/badge/Live-alirezalotfimoghaddam.ir-38BDF8?style=flat-square&logo=google-chrome&logoColor=white)](https://alirezalotfimoghaddam.ir/)
+[![Website](https://img.shields.io/badge/Live-alirz.ir-38BDF8?style=flat-square&logo=google-chrome&logoColor=white)](https://alirz.ir/)
 
 > **Swiss Editorial Personal Portfolio & Interactive Architecture Showcase.**  
-> Built with Vue 3 and Vite with zero third-party UI runtime dependencies. Features a 3-way editorial theme system (Swiss Light / Fidibo Warm Paper / Space Obsidian Dark), interactive isometric architecture simulations (Message Broker FIFO & RS-485/WPF Hardware Bridge), a scroll-driven RTL phone gallery, printable A4 web resume, and pre-rendered static SEO routes.
+> Built with Vue 3 and Vite with zero third-party UI runtime dependencies. Features a 3-way editorial theme system (Swiss Light / Fidibo Warm Paper / Space Obsidian Dark), interactive isometric architecture simulations (Message Broker FIFO & RS-485/WPF Hardware Bridge), a bilingual Lyra gallery, printable A4 web resume, and pre-rendered static SEO routes.
 
 ---
 
@@ -20,7 +20,7 @@
 - **Interactive System Architecture Labs:**
   - **Message Broker FIFO (`InteractiveMessageBroker.vue`)**: Explorable 3-stage isometric diagram showing asynchronous AMQP binding, FIFO buffering, and ACK delivery.
   - **Hardware-Software Bridge (`InteractiveHardwareBridge.vue`)**: Explorable diagram showing RS-485/Serial packet framing, non-blocking WPF background workers, and thermal ESC/POS printing.
-- **Scroll-Driven RTL App Gallery:** Interactive smartphone showcase for the cross-platform **Nava** music player using optimized WebP screenshots, touch-swipe gestures, and a keyboard-accessible lightbox.
+- **Lyra gallery** — Bilingual gallery with nine images, keyboard navigation and a full-screen viewer.
 - **Single-Source Data & Deep-Linked SSG (`scripts/generate-static-pages.mjs`):** Unified data store (`src/data/portfolioData.js`) powering the SPA, printable `/resume/` view, JSON endpoints (`public/dynamicData/*.json`), pre-rendered HTML routes, `sitemap.xml`, and `llms.txt`.
 - **Zero-Asset Web Audio Feedback (`useAudioSynth.js`):** Optional procedural Web Audio clicks with a persistent Mute toggle in the header.
 
@@ -31,7 +31,7 @@
 ```plaintext
 ├── public/
 │   ├── dynamicData/       # Synced machine-readable JSON endpoints
-│   ├── projects/nava/     # Optimized WebP app showcase screenshots
+│   ├── projects/lyra/     # Lyra store images
 │   ├── llms.txt           # Concise AI / LLM discovery context
 │   ├── llms-full.txt      # Extended technical profile
 │   ├── manifest.json      # PWA manifest
@@ -77,9 +77,13 @@ npm run build
 # Run end-to-end Playwright tests
 npm run test:e2e
 
-# Deploy dist/ to GitHub Pages (gh-pages branch)
-npm run deploy
 ```
+
+## Deployment and monitoring
+
+Pushes to main run the production build and Playwright suite on GitHub Actions. Only passing builds deploy to Pages. Pull requests run the same checks without deploying. The availability workflow checks the homepage, English version, résumé and sitemap every 30 minutes and after deployment. Check the Actions tab for failures.
+
+The optional Cloudflare beacon loads only after opt-in on alirz.ir. Visitors can change their choice at the bottom of the homepage. Run node scripts/project-cards.mjs with Chrome installed to regenerate the four illustrated previews. Lyra uses its own product image.
 
 ---
 
@@ -88,7 +92,7 @@ npm run deploy
 **Alireza Lotfi Moghaddam (Damoon)**  
 *Software Engineer (.NET / ASP.NET Core / C# / WPF / SQL Server)*
 
-- Website: [alirezalotfimoghaddam.ir](https://alirezalotfimoghaddam.ir)
+- Website: [alirz.ir](https://alirz.ir)
 - GitHub: [@AlirezaLotfiM](https://github.com/AlirezaLotfiM)
 - LinkedIn: [alireza-lotfi-moghaddam](https://linkedin.com/in/alireza-lotfi-moghaddam-378a8018a)
 - Email: `hi@alirz.ir`

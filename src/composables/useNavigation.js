@@ -26,7 +26,7 @@ const lastNonResumePath = ref(initialPath !== "/resume/" ? initialPath : "/");
 export function useNavigation() {
   const route = computed(() => {
     const segments = currentPath.value.split("/").filter(Boolean);
-    const section = segments[0] || "home";
+    const section = segments[0] === "en" ? "home" : segments[0] || "home";
     const slug = segments[1] || "";
 
     return {

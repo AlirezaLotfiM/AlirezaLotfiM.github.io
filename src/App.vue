@@ -1,16 +1,20 @@
 <script setup>
 import { defineAsyncComponent, onMounted, watch } from "vue";
+import AnalyticsConsent from './components/AnalyticsConsent.vue';
 import CraftMinimalLayout from "./components/dashboard/CraftMinimalLayout.vue";
 import { usePortfolio } from "./composables/usePortfolio";
 import { getProjectPath, useNavigation } from "./composables/useNavigation";
 import { useSEO } from "./composables/useSEO";
 
+const LyraPage = defineAsyncComponent(() => import('./components/dashboard/LyraPage.vue'));
 const PrintResumeView = defineAsyncComponent(
   () => import("./components/PrintResumeView.vue")
 );
 
 const { projects, userGithub, profile } = usePortfolio();
 const { currentPath, route } = useNavigation();
+import { useI18n } from "./composables/useI18n";
+const { currentLocale, isRtl } = useI18n();
 const { setSEO, siteUrl } = useSEO();
 
 const updateRouteState = () => {
@@ -53,6 +57,16 @@ const updateRouteSEO = () => {
     ],
   };
 
+  if (nextRoute.section === 'lyra') {
+    setSEO({
+      title: isRtl.value ? 'لایرا | پخش‌کنندهٔ موسیقی آفلاین' : 'Lyra | Offline music player',
+      description: isRtl.value ? 'دانلود لایرا از کافه‌بازار و مایکت، تماشای تصاویر و معرفی قابلیت‌ها.' : 'Explore Lyra and get the Android app on Cafe Bazaar or Myket.',
+      path: '/lyra/',
+      image: '/projects/lyra/share.jpg',
+      structuredData: { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Lyra", author: person, operatingSystem: "Android, Windows", applicationCategory: "MultimediaApplication", url: siteUrl + "/lyra/" },
+    });
+    return;
+  }
   if (nextRoute.isProject) {
     const project = projects.value.find(
       (item) => getProjectPath(item) === nextRoute.path
@@ -63,6 +77,7 @@ const updateRouteSEO = () => {
         description: String(project.description || "").slice(0, 165),
         path: nextRoute.path,
         type: "article",
+        image: project.slug === 'lyra-music-player' ? '/projects/lyra/share.jpg' : '/projects/' + project.slug + '/share.jpg',
         structuredData: {
           "@context": "https://schema.org",
           "@type": "SoftwareSourceCode",
@@ -81,14 +96,14 @@ const updateRouteSEO = () => {
 
   const sectionSEO = {
     home: {
-      title: "علیرضا لطفی (لطفی مقدم) | Alireza Lotfi — Software Engineer",
+      title: "علیرضا لطفی مقدم | Alireza Lotfi Moghaddam — Software Engineer",
       description:
-        "پورتفولیوی علیرضا لطفی مقدم، مهندس نرم‌افزار با تمرکز بر C#، ASP.NET Core، WPF، سامانه‌های نوبت‌دهی و ارتباط با سخت‌افزار.",
+        "علیرضا لطفی مقدم، مهندس نرم‌افزار و توسعه‌دهندهٔ .NET و ASP.NET Core. رزومه، سوابق شغلی و پروژه‌های نوبت‌دهی بانکی، احراز هویت، آموزش آنلاین و پخش موسیقی لایرا.",
     },
     projects: {
       title: "پروژه‌ها | علیرضا لطفی مقدم",
       description:
-        "بررسی فنی پروژه‌های نوبت‌دهی شعب بانکی، احراز هویت بیومتریک بیودارو، اپلیکیشن نوا و نمونه معماری‌های دات‌نت.",
+        "بررسی فنی پروژه‌های نوبت‌دهی شعب بانکی، احراز هویت بیومتریک بیودارو، اپلیکیشن لایرا و نمونه معماری‌های دات‌نت.",
     },
     experience: {
       title: "سوابق شغلی | علیرضا لطفی مقدم",
@@ -107,16 +122,21 @@ const updateRouteSEO = () => {
     },
   };
 
-  const meta = sectionSEO[nextRoute.section] || sectionSEO.home;
+  const meta = isRtl.value ? (sectionSEO[nextRoute.section] || sectionSEO.home) : {
+    title: nextRoute.isResume ? 'Résumé | Alireza Lotfi Moghaddam' : 'Alireza Lotfi Moghaddam | Software Engineer',
+    description: 'Software engineering portfolio covering .NET, real-time banking systems, staff training, biometric identification and interactive architecture models.'
+  };
+
   setSEO({
     ...meta,
-    path: nextRoute.path,
+    path: nextRoute.isHome ? (isRtl.value ? "/" : "/en/") : nextRoute.path,
     structuredData: nextRoute.isHome
       ? {
           "@context": "https://schema.org",
           "@type": "ProfilePage",
-          "@id": `${siteUrl}/#profile`,
-          url: siteUrl,
+          "@id": siteUrl + (isRtl.value ? "/#profile" : "/en/#profile"),
+          url: siteUrl + (isRtl.value ? "/" : "/en/"),
+          inLanguage: currentLocale.value,
           name: meta.title,
           mainEntity: person,
         }
@@ -131,6 +151,7 @@ const updateRouteSEO = () => {
   });
 };
 
+watch(currentLocale, updateRouteSEO);
 watch(currentPath, () => {
   updateRouteState();
   updateRouteSEO();
@@ -138,12 +159,12 @@ watch(currentPath, () => {
 
 onMounted(() => {
   updateRouteState();
-  updateRouteSEO();
+  if (document.getElementById("app")?.dataset.prerendered !== currentLocale.value) updateRouteSEO();
 });
 </script>
 
 <template>
-  <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+  <a class="skip-link" href="#main-content">{{ isRtl ? 'رفتن به محتوای اصلی' : 'Skip to content' }}</a>
 
   <div class="main-wrapper">
     <main
@@ -151,7 +172,8 @@ onMounted(() => {
       class="dashboard"
       :class="{ 'resume-active': route.isResume }"
     >
-      <div v-if="route.isResume" class="resume-mode-container">
+      <LyraPage v-if="route.section === 'lyra'" />
+      <div v-else-if="route.isResume" class="resume-mode-container">
         <PrintResumeView />
       </div>
 
@@ -159,6 +181,7 @@ onMounted(() => {
         <CraftMinimalLayout />
       </div>
     </main>
+    <AnalyticsConsent v-if="!route.isResume" />
   </div>
 </template>
 

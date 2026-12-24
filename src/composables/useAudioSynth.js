@@ -1,12 +1,12 @@
 import { ref } from 'vue';
 
 const savedMute =
-  typeof localStorage !== 'undefined' && localStorage.getItem('sfx-muted') === 'true';
+  typeof window !== 'undefined' && typeof localStorage !== 'undefined' && localStorage.getItem('sfx-muted') === 'true';
 const isMuted = ref(savedMute);
 
 const toggleMute = () => {
   isMuted.value = !isMuted.value;
-  if (typeof localStorage !== 'undefined') {
+  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
     localStorage.setItem('sfx-muted', isMuted.value ? 'true' : 'false');
   }
 };

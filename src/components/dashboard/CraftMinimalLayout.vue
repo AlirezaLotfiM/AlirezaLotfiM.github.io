@@ -1,11 +1,20 @@
 <script setup>
-import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
+import ProjectCover from './ProjectCover.vue';
+import ProfileDetails from './ProfileDetails.vue';
+import ContactSection from './ContactSection.vue';
+import TrainingGallery from './TrainingGallery.vue';
+import LyraGallery from './LyraGallery.vue';
+import ProjectStack from './ProjectStack.vue';
+import EnglishPortfolio from './EnglishPortfolio.vue';
+import QueueTicket from './QueueTicket.vue';
+import { useI18n } from '../../composables/useI18n';
+import { defineAsyncComponent, computed, ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { usePortfolio } from '../../composables/usePortfolio';
 import { useAudioSynth } from '../../composables/useAudioSynth';
 import { useTheme } from '../../composables/useTheme';
 import { useNavigation } from '../../composables/useNavigation';
-import InteractiveMessageBroker from './InteractiveMessageBroker.vue';
-import InteractiveHardwareBridge from './InteractiveHardwareBridge.vue';
+const InteractiveMessageBroker = defineAsyncComponent(() => import('./InteractiveMessageBroker.vue'));
+const InteractiveHardwareBridge = defineAsyncComponent(() => import('./InteractiveHardwareBridge.vue'));
 import DigitalSignature from './DigitalSignature.vue';
 
 const {
@@ -13,7 +22,7 @@ const {
   flagshipProjects,
   engineeringPrinciples,
   workExperience,
-  skillDomains,
+
   toPersianDigits,
 } = usePortfolio();
 const { playClick, isMuted, toggleMute } = useAudioSynth();
@@ -22,9 +31,8 @@ const { route, navigateTo } = useNavigation();
 
 // State
 const activeProjectDossier = ref(null);
-const emailCopied = ref(false);
-const tehranTime = ref('');
-const activeArchTab = ref('broker'); // 'broker' | 'hardware'
+const portrait = ref(null);
+const activeArchTab = ref(null); // 'broker' | 'hardware'
 
 // Floating Reading Progress & TOC Rail
 const activeSectionId = ref('sec-hero');
@@ -34,8 +42,10 @@ const navSections = [
   { id: 'sec-broker', number: '۰۳', title: 'معماری سیستم' },
   { id: 'sec-principles', number: '۰۴', title: 'دیدگاه مهندسی' },
   { id: 'sec-trajectory', number: '۰۵', title: 'سوابق شغلی' },
-  { id: 'sec-skills', number: '۰۶', title: 'مهارت‌ها' },
-  { id: 'sec-connect', number: '۰۷', title: 'ارتباط' },
+  { id: 'sec-about', number: '۰۶', title: 'دربارهٔ من' },
+  { id: 'sec-education', number: '۰۷', title: 'تحصیلات' },
+  { id: 'sec-skills', number: '۰۸', title: 'مهارت‌ها' },
+  { id: 'sec-connect', number: '۰۹', title: 'ارتباط' },
 ];
 
 const scrollToElementById = (id, smooth = true) => {
@@ -43,8 +53,8 @@ const scrollToElementById = (id, smooth = true) => {
   const el = document.getElementById(id);
   if (el) {
     const yOffset = -32;
-    const y = el.getBoundingClientRect().top + (window.pageYOffset || window.scrollY) + yOffset;
-    window.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' });
+    const y = id === 'sec-hero' ? 0 : el.getBoundingClientRect().top + (window.pageYOffset || window.scrollY) + yOffset;
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
   }
 };
 
@@ -56,17 +66,21 @@ const scrollToSection = (id) => {
 const scrollToTop = () => {
   playClick();
   if (typeof window !== 'undefined') {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 };
 
 const updateActiveSection = () => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  const scrollPosition = (window.scrollY || window.pageYOffset) + 200;
+  if (english.value) return;
+  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+    activeSectionId.value = 'sec-connect';
+    return;
+  }
 
   for (let i = navSections.length - 1; i >= 0; i--) {
     const el = document.getElementById(navSections[i].id);
-    if (el && el.offsetTop <= scrollPosition) {
+    if (el && el.getBoundingClientRect().top <= 80) {
       activeSectionId.value = navSections[i].id;
       return;
     }
@@ -74,236 +88,6 @@ const updateActiveSection = () => {
   activeSectionId.value = 'sec-hero';
 };
 
-// Scroll-Driven Sticky Showcase for Nava
-const navaScrollWrapperRef = ref(null);
-const navaTrackRef = ref(null);
-const navaScrollProgress = ref(0);
-const activeNavaSlideIndex = ref(0);
-const navaTrackTranslateX = ref(0);
-
-// Fullscreen Lightbox Modal
-const activeLightbox = ref(null);
-
-const openLightbox = (project, index) => {
-  playClick();
-  activeLightbox.value = { project, index };
-};
-
-const closeLightbox = () => {
-  playClick();
-  activeLightbox.value = null;
-};
-
-const nextLightbox = () => {
-  if (!activeLightbox.value) return;
-  playClick();
-  const list = activeLightbox.value.project.screenshots;
-  activeLightbox.value.index = (activeLightbox.value.index + 1) % list.length;
-};
-
-const prevLightbox = () => {
-  if (!activeLightbox.value) return;
-  playClick();
-  const list = activeLightbox.value.project.screenshots;
-  activeLightbox.value.index = (activeLightbox.value.index - 1 + list.length) % list.length;
-};
-
-const handleKeydown = (e) => {
-  if (!activeLightbox.value) return;
-  if (e.key === 'Escape') {
-    closeLightbox();
-  } else if (e.key === 'ArrowLeft') {
-    // Leftward in RTL advances to Next slide
-    nextLightbox();
-  } else if (e.key === 'ArrowRight') {
-    // Rightward in RTL returns to Previous slide
-    prevLightbox();
-  }
-};
-
-const getDomElement = (target) => {
-  if (!target) return null;
-  if (Array.isArray(target)) {
-    return target.find((el) => el && el.nodeType === 1) || target[0] || null;
-  }
-  return target && target.nodeType === 1 ? target : null;
-};
-
-// Compute clamped horizontal offset so the active slide is ALWAYS 100% visible (zero right-edge clipping)
-const computeSlideTargetOffset = (track, viewport, index, count) => {
-  const viewportWidth = viewport ? viewport.clientWidth : 720;
-  const trackWidth = track.scrollWidth;
-  const maxOverflow = Math.max(trackWidth - viewportWidth, 0);
-  if (maxOverflow <= 0 || index <= 0) return 0;
-  if (index >= count - 1) return maxOverflow;
-
-  const cards = track.querySelectorAll('.phone-mockup-card');
-  const card = cards[index];
-  if (!card) {
-    return (index / (count - 1)) * maxOverflow;
-  }
-
-  // In RTL flex track, Slide 0 starts near the right edge of track (offsetLeft = trackWidth - cardWidth).
-  // Distance from the right edge of track to the center of `card`:
-  const cardRightFromTrackRight = trackWidth - (card.offsetLeft + card.offsetWidth);
-  const desiredCenterShift = cardRightFromTrackRight + card.offsetWidth / 2 - viewportWidth / 2;
-  return Math.min(Math.max(desiredCenterShift, 0), maxOverflow);
-};
-
-const updateNavaScroll = () => {
-  if (typeof window === 'undefined') return;
-  if (activeProjectDossier.value !== 'nava-music-player') return;
-
-  const wrapper =
-    getDomElement(navaScrollWrapperRef.value) ||
-    document.querySelector('.scroll-driven-gallery-wrapper');
-  const track = getDomElement(navaTrackRef.value) || document.querySelector('.phone-track');
-  if (!wrapper || !track) return;
-
-  const rect = wrapper.getBoundingClientRect();
-  const stickyFrame = wrapper.querySelector('.sticky-gallery-frame');
-  const stickyTopOffset = stickyFrame
-    ? parseInt(window.getComputedStyle(stickyFrame).top, 10) || 40
-    : 40;
-  const totalPinDistance = wrapper.offsetHeight - window.innerHeight;
-
-  if (totalPinDistance <= 0) {
-    // Mobile / non-sticky mode: keep user-selected or initial slide (0) centered without scroll-jacking
-    const idx = Math.min(Math.max(activeNavaSlideIndex.value, 0), 4);
-    navaScrollProgress.value = idx / 4;
-    navaTrackTranslateX.value = computeSlideTargetOffset(
-      track,
-      track.parentElement,
-      idx,
-      5
-    );
-    return;
-  }
-
-  const scrolled = stickyTopOffset - rect.top;
-  const progress = Math.min(Math.max(scrolled / totalPinDistance, 0), 1);
-  navaScrollProgress.value = progress;
-
-  const count = 5;
-  const nextIndex = Math.min(count - 1, Math.round(progress * (count - 1)));
-  activeNavaSlideIndex.value = nextIndex;
-  navaTrackTranslateX.value = computeSlideTargetOffset(
-    track,
-    track.parentElement,
-    nextIndex,
-    count
-  );
-};
-
-const scrollToNavaSlide = (index) => {
-  playClick();
-  if (typeof window === 'undefined') return;
-
-  const wrapper =
-    getDomElement(navaScrollWrapperRef.value) ||
-    document.querySelector('.scroll-driven-gallery-wrapper');
-  const track = getDomElement(navaTrackRef.value) || document.querySelector('.phone-track');
-  if (!wrapper) return;
-
-  const count = 5;
-  const totalPinDistance = wrapper.offsetHeight - window.innerHeight;
-  if (totalPinDistance <= 0) {
-    activeNavaSlideIndex.value = index;
-    navaScrollProgress.value = count > 1 ? index / (count - 1) : 0;
-    if (track) {
-      navaTrackTranslateX.value = computeSlideTargetOffset(
-        track,
-        track.parentElement,
-        index,
-        count
-      );
-    }
-    return;
-  }
-
-  const targetProgress = count > 1 ? index / (count - 1) : 0;
-  const wrapperRect = wrapper.getBoundingClientRect();
-  const currentScrollY = window.scrollY || window.pageYOffset;
-  const stickyFrame = wrapper.querySelector('.sticky-gallery-frame');
-  const stickyTopOffset = stickyFrame
-    ? parseInt(window.getComputedStyle(stickyFrame).top, 10) || 40
-    : 40;
-  const wrapperStartScrollY = currentScrollY + wrapperRect.top - stickyTopOffset;
-  const targetScrollY = wrapperStartScrollY + targetProgress * totalPinDistance;
-
-  window.scrollTo({
-    top: targetScrollY,
-    behavior: 'smooth',
-  });
-};
-
-// Touch swipe support on mobile for Nava phone track
-let touchStartX = 0;
-let touchStartY = 0;
-
-const onTrackTouchStart = (e) => {
-  if (e.touches && e.touches.length > 0) {
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  }
-};
-
-const onTrackTouchEnd = (e) => {
-  if (!touchStartX) return;
-  const touchEndX = e.changedTouches[0].clientX;
-  const touchEndY = e.changedTouches[0].clientY;
-  const diffX = touchEndX - touchStartX;
-  const diffY = touchEndY - touchStartY;
-
-  if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY)) {
-    if (diffX > 0) {
-      if (activeNavaSlideIndex.value < 4) {
-        scrollToNavaSlide(activeNavaSlideIndex.value + 1);
-      }
-    } else if (activeNavaSlideIndex.value > 0) {
-      scrollToNavaSlide(activeNavaSlideIndex.value - 1);
-    }
-  }
-  touchStartX = 0;
-  touchStartY = 0;
-};
-
-watch(activeProjectDossier, (newVal) => {
-  if (newVal === 'nava-music-player') {
-    activeNavaSlideIndex.value = 0;
-    navaTrackTranslateX.value = 0;
-    navaScrollProgress.value = 0;
-    nextTick(() => {
-      // Wait for dossier transition/layout settle and sync only if sticky pin is active
-      setTimeout(() => {
-        if (activeProjectDossier.value !== 'nava-music-player') return;
-        const wrapper =
-          getDomElement(navaScrollWrapperRef.value) ||
-          document.querySelector('.scroll-driven-gallery-wrapper');
-        if (!wrapper) return;
-        const totalPinDistance = wrapper.offsetHeight - window.innerHeight;
-        if (totalPinDistance <= 0) {
-          activeNavaSlideIndex.value = 0;
-          navaTrackTranslateX.value = 0;
-          navaScrollProgress.value = 0;
-        } else {
-          // Ensure opening Nava always starts cleanly at Slide 01 unless user is actively mid-scroll inside the gallery
-          const stickyFrame = wrapper.querySelector('.sticky-gallery-frame');
-          const stickyTopOffset = stickyFrame
-            ? parseInt(window.getComputedStyle(stickyFrame).top, 10) || 40
-            : 40;
-          if (wrapper.getBoundingClientRect().top > stickyTopOffset - 20) {
-            activeNavaSlideIndex.value = 0;
-            navaTrackTranslateX.value = 0;
-            navaScrollProgress.value = 0;
-          } else {
-            updateNavaScroll();
-          }
-        }
-      }, 90);
-    });
-  }
-});
 
 // Sync Route <-> Expanded Project / Section Deep-Links
 const syncFromRoute = (nextRoute, isInitial = false) => {
@@ -314,7 +98,12 @@ const syncFromRoute = (nextRoute, isInitial = false) => {
       activeProjectDossier.value = nextRoute.slug;
       nextTick(() => {
         setTimeout(() => {
-          scrollToElementById(`project-${nextRoute.slug}`, !isInitial);
+          const id = (english.value ? 'en-' : 'project-') + nextRoute.slug;
+          if (english.value) {
+            const details = document.getElementById(id)?.querySelector('details');
+            if (details) details.open = true;
+          }
+          scrollToElementById(id, !isInitial);
         }, 80);
       });
     }
@@ -329,7 +118,7 @@ const syncFromRoute = (nextRoute, isInitial = false) => {
   if (sectionMap[nextRoute.section]) {
     nextTick(() => {
       setTimeout(() => {
-        scrollToElementById(sectionMap[nextRoute.section], !isInitial);
+        scrollToElementById((english.value ? 'en-' : '') + sectionMap[nextRoute.section], !isInitial);
       }, 60);
     });
   }
@@ -342,53 +131,28 @@ watch(
   }
 );
 
-// Dynamic Tehran Clock
-let clockTimer = null;
-const updateTehranTime = () => {
-  try {
-    const formatter = new Intl.DateTimeFormat('fa-IR', {
-      timeZone: 'Asia/Tehran',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
-    tehranTime.value = formatter.format(new Date());
-  } catch (e) {
-    const d = new Date();
-    tehranTime.value = `${d.getHours()}:${d.getMinutes()}`;
-  }
-};
-
+let frame;
 const onScroll = () => {
-  requestAnimationFrame(() => {
-    updateNavaScroll();
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = null;
     updateActiveSection();
   });
 };
-const onResize = () => {
-  requestAnimationFrame(() => {
-    updateNavaScroll();
-    updateActiveSection();
-  });
-};
+const onResize = onScroll;
 
 onMounted(() => {
-  updateTehranTime();
-  updateActiveSection();
+  onScroll();
   syncFromRoute(route.value, true);
-  clockTimer = setInterval(updateTehranTime, 1000);
   if (typeof window !== 'undefined') {
-    window.addEventListener('keydown', handleKeydown);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
   }
 });
 
 onUnmounted(() => {
-  if (clockTimer) clearInterval(clockTimer);
+  cancelAnimationFrame(frame);
   if (typeof window !== 'undefined') {
-    window.removeEventListener('keydown', handleKeydown);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onResize);
   }
@@ -405,18 +169,6 @@ const toggleProject = (slug) => {
   }
 };
 
-const copyEmail = () => {
-  playClick();
-  const email = profile.value?.contact?.email || 'hi@alirz.ir';
-  if (typeof navigator !== 'undefined' && navigator.clipboard) {
-    navigator.clipboard.writeText(email);
-  }
-  emailCopied.value = true;
-  setTimeout(() => {
-    emailCopied.value = false;
-  }, 2200);
-};
-
 const navigateToResume = () => {
   playClick();
   navigateTo('/resume/');
@@ -428,22 +180,49 @@ const handleToggleMute = () => {
     playClick();
   }
 };
+const { isRtl, toggleLocale } = useI18n();
+const english = computed(() => !isRtl.value);
+function changeTheme() {
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    toggleTheme();
+    return;
+  }
+  document.startViewTransition(() => {
+    toggleTheme();
+    return nextTick();
+  });
+}
+async function switchLanguage() {
+  toggleLocale();
+  if (route.value.isHome) navigateTo(english.value ? "/en/" : "/", { replace:true, preserveScroll:true });
+  await nextTick();
+  if (route.value.isProject) return syncFromRoute(route.value, true);
+  updateActiveSection();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+async function openCareerProject(id) {
+  if (activeProjectDossier.value !== id) toggleProject(id);
+  await nextTick();
+  scrollToSection('project-' + id);
+}
 </script>
 
 <template>
   <div
     class="craft-container"
     :class="{ 'is-dark': isDark, 'is-light': isLight, 'is-paper': isPaper }"
-    dir="rtl"
+    :dir="english ? 'ltr' : 'rtl'"
   >
     <!-- ═══════════════════════════════════════════════
          FLOATING READING PROGRESS & TOC RAIL
          ═══════════════════════════════════════════════ -->
-    <nav class="floating-toc-rail" aria-label="فهرست بخش‌های صفحه">
+    <nav v-if="!english" class="floating-toc-rail" aria-label="فهرست بخش‌های صفحه">
       <div class="toc-rail-track">
         <button
           v-for="sec in navSections"
           :key="sec.id"
+          :aria-controls="sec.id"
           type="button"
           class="toc-node-btn"
           :class="{ 'is-active': activeSectionId === sec.id }"
@@ -462,6 +241,7 @@ const handleToggleMute = () => {
       <button
         type="button"
         class="toc-top-btn"
+        :disabled="activeSectionId === 'sec-hero'"
         :class="{ 'is-visible': activeSectionId !== 'sec-hero' }"
         @click="scrollToTop"
         title="بازگشت به ابتدای صفحه"
@@ -476,46 +256,46 @@ const handleToggleMute = () => {
          ═══════════════════════════════════════════════ -->
     <header class="masthead">
       <div class="masthead-brand">
-        <a
-          href="/"
-          class="masthead-avatar-link"
-          @click.prevent="navigateTo('/')"
-          aria-label="صفحه اصلی علیرضا لطفی مقدم"
-        >
+        <button class="masthead-avatar-link" type="button" @click="portrait.showModal()"
+          :aria-label="english ? 'View profile photo' : 'مشاهدهٔ عکس پروفایل'">
           <picture>
             <source srcset="/Damoon-d.webp" type="image/webp" />
             <img
               src="/Damoon-d.jpg"
-              alt="علیرضا لطفی مقدم"
-              width="58"
-              height="58"
+              :alt="english ? profile.nameEn : profile.name"
+              width="80"
+              height="80"
               class="masthead-avatar"
             />
           </picture>
-        </a>
+        </button>
+        <dialog ref="portrait" class="portrait" @click.self="portrait.close()" :aria-label="english ? profile.nameEn : profile.name">
+          <img :src="profile.avatarWebpUrl" :alt="english ? profile.nameEn : profile.name" width="480" height="480">
+          <button @click="portrait.close()" :aria-label="english ? 'Close' : 'بستن'">✕</button>
+        </dialog>
         <div class="masthead-identity">
-          <a href="/" class="masthead-name" @click.prevent="navigateTo('/')">{{ profile.name }}</a>
+          <a :href="english ? '/en/' : '/'" class="masthead-name" @click.prevent="navigateTo(english ? '/en/' : '/')">
+            <span class="name-full">{{ english ? profile.nameEn : profile.name }}</span>
+            <span class="name-short">{{ english ? 'Alireza Lotfi' : profile.name }}</span>
+          </a>
           <div class="masthead-status">
             <span class="pulse-indicator"></span>
-            <span>{{ profile.statusText }}</span>
+            <span class="status-full">{{ english ? 'Nedapardaz & Biodaru · Tehran' : profile.statusText }}</span>
+            <span class="status-short">{{ english ? 'Software Eng. · Tehran' : profile.statusText }}</span>
           </div>
         </div>
       </div>
 
-      <nav class="masthead-actions" aria-label="ابزارهای بالای صفحه">
-        <div class="telemetry-pill" title="زمان زنده تهران">
-          <span class="telemetry-clock mono-font" dir="ltr">{{ tehranTime }}</span>
-          <span class="telemetry-sep">|</span>
-          <span class="telemetry-status">تهران</span>
-        </div>
+      <nav class="masthead-actions" :aria-label="english ? 'Page tools' : 'ابزارهای بالای صفحه'">
+        <button class="masthead-btn" @click="switchLanguage">{{ english ? 'فارسی' : 'EN' }}</button>
 
         <button
           type="button"
           class="masthead-btn mute-toggle"
           @click="handleToggleMute"
           :aria-pressed="isMuted ? 'true' : 'false'"
-          :aria-label="isMuted ? 'فعال کردن افکت صوتی' : 'بی‌صدا کردن افکت صوتی'"
-          :title="isMuted ? 'فعال کردن افکت صوتی' : 'بی‌صدا کردن افکت صوتی'"
+          :aria-label="english ? (isMuted ? 'Enable audio' : 'Mute audio') : (isMuted ? 'فعال کردن افکت صوتی' : 'بی‌صدا کردن افکت صوتی')"
+          :title="english ? (isMuted ? 'Enable audio' : 'Mute audio') : (isMuted ? 'فعال کردن افکت صوتی' : 'بی‌صدا کردن افکت صوتی')"
         >
           <span aria-hidden="true">{{ isMuted ? '🔇' : '🔊' }}</span>
         </button>
@@ -523,10 +303,10 @@ const handleToggleMute = () => {
         <button
           type="button"
           class="masthead-btn theme-toggle"
-          @click="toggleTheme"
-          :title="`تغییر تم به ${nextThemeLabel}`"
+          @click="changeTheme"
+          :title="english ? 'Switch theme' : `تغییر تم به ${nextThemeLabel}`"
         >
-          <span>{{ currentThemeLabel }}</span>
+          <span>{{ english ? (isLight ? 'Light' : isDark ? 'Dark' : 'Paper') : currentThemeLabel }}</span>
         </button>
       </nav>
     </header>
@@ -534,29 +314,29 @@ const handleToggleMute = () => {
     <!-- ═══════════════════════════════════════════════
          02. EDITORIAL INTRO / EXECUTIVE STATEMENT
          ═══════════════════════════════════════════════ -->
-    <section id="sec-hero" class="editorial-hero">
-      <h1 class="hero-statement">
-        مهندس نرم‌افزار در اکوسیستم <bdi dir="ltr">.NET</bdi>؛ با تمرکز بر سامانه‌های نوبت‌دهی، نرم‌افزارهای دسکتاپ و وب، و ارتباط با سخت‌افزار.
-      </h1>
-
-      <p class="hero-subtext">
-        {{ profile.heroSubtext }}
-      </p>
-
-      <div class="hero-cta-row">
-        <button type="button" class="hero-cta-btn primary" @click="scrollToSection('sec-works')">
-          <span>مشاهده پروژه‌ها</span>
-          <span aria-hidden="true">↓</span>
-        </button>
-        <a href="/resume/" class="hero-cta-btn" @click.prevent="navigateToResume">
-          <span>رزومه قابل چاپ (A4)</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <button type="button" class="hero-cta-btn ghost" @click="scrollToSection('sec-connect')">
-          <span>راه‌های ارتباطی</span>
-        </button>
+    <section :id="english ? 'en-sec-hero' : 'sec-hero'" class="editorial-hero">
+      <div>
+        <template v-if="english">
+          <div class="specialty">Software engineer · .NET & real-time systems</div>
+          <h1 class="hero-statement">I build systems<br><em>people count on.</em></h1>
+          <p class="hero-subtext">For over five years, I’ve built software for banks and businesses, from branch queue systems to donor verification and online training.</p>
+        </template>
+        <template v-else>
+          <div class="specialty">مهندس نرم‌افزار .NET　/　بک‌اند و سیستم‌های بلادرنگ</div>
+          <h1 class="hero-statement">سیستم‌هایی می‌سازم که<br><em>باید همیشه کار کنند.</em></h1>
+          <p class="hero-subtext">{{ profile.heroSubtext }}</p>
+        </template>
+        <div class="hero-links">
+          <button @click="scrollToSection(english ? 'en-sec-works' : 'sec-works')">{{ english ? 'View projects' : 'مشاهدهٔ پروژه‌ها' }} ↓</button>
+          <a class="hero-cta-btn" :href="english ? '/resume/?lang=en' : '/resume/'" @click.prevent="navigateToResume">{{ english ? 'Résumé' : 'رزومه قابل چاپ' }} ↗</a>
+          <a :href="english ? '#en-sec-connect' : '#sec-connect'" @click.prevent="scrollToSection(english ? 'en-sec-connect' : 'sec-connect')">{{ english ? 'Contact' : 'ارتباط' }}</a>
+        </div>
       </div>
+      <QueueTicket :english="english" />
     </section>
+    <EnglishPortfolio v-if="english" :projects="flagshipProjects" />
+    <div v-if="!english" class="persian-content" dir="rtl">
+
 
     <div class="hairline-divider"></div>
 
@@ -566,7 +346,7 @@ const handleToggleMute = () => {
     <section id="sec-works" class="section-container">
       <div class="section-eyebrow-row">
         <h2 class="section-title">پروژه‌های منتخب</h2>
-        <span class="section-count mono-font">۰۴ پروژه و نمونه معماری</span>
+        <span class="section-count mono-font">{{ toPersianDigits(flagshipProjects.length) }} پروژه و نمونه معماری</span>
       </div>
 
       <div
@@ -583,44 +363,29 @@ const handleToggleMute = () => {
           <div class="work-row-main" @click="toggleProject(item.slug)">
             <!-- Title & Index Header -->
             <div class="work-header">
-              <span class="work-index mono-font">{{ item.number }}</span>
+              <ProjectCover :slug="item.slug" />
               <div class="work-title-wrap">
                 <h3 class="work-title">{{ item.title }}</h3>
                 <span class="work-client">{{ item.client }}</span>
-                <span
-                  v-if="item.screenshots && item.screenshots.length"
-                  class="work-gallery-badge mono-font"
-                >
-                  📷 {{ toPersianDigits(item.screenshots.length) }} تصویر محیط برنامه
-                </span>
               </div>
-              <button
-                type="button"
+              <a
+                :href="'/projects/' + item.slug + '/'"
+                @click.prevent
                 class="work-toggle-btn"
                 :class="{ active: activeProjectDossier === item.slug }"
                 :aria-expanded="activeProjectDossier === item.slug ? 'true' : 'false'"
               >
                 <span>{{ activeProjectDossier === item.slug ? 'بستن جزئیات' : 'بررسی فنی' }}</span>
                 <span class="toggle-arrow">{{ activeProjectDossier === item.slug ? '▲' : '▼' }}</span>
-              </button>
+              </a>
             </div>
 
             <p class="work-tagline">{{ item.tagline }}</p>
 
-            <!-- Metrics Strip -->
-            <div class="work-metrics-strip">
-              <div v-for="(m, idx) in item.metrics" :key="idx" class="metric-pill">
-                <span class="metric-lbl">{{ m.label }}:</span>
-                <span class="metric-val mono-font" dir="auto">{{ m.value }}</span>
-              </div>
-            </div>
 
-            <!-- Tech Tags & Store Links -->
-            <div class="work-tags-row">
-              <div class="work-tags-list">
-                <span v-for="tag in item.tags" :key="tag" class="work-tag" dir="ltr">{{ tag }}</span>
-              </div>
-              <div v-if="item.links && item.links.length" class="work-ext-links" @click.stop>
+            <div v-if="item.links?.length" class="work-tags-row">
+              <div class="work-ext-links" @click.stop>
+                <a v-if="item.slug === 'lyra-music-player'" class="career-link" href="/lyra/">معرفی لایرا ↗</a>
                 <a
                   v-for="lnk in item.links"
                   :key="lnk.url"
@@ -645,140 +410,21 @@ const handleToggleMute = () => {
                   <span class="capsule-period mono-font">{{ item.period }}</span>
                 </div>
 
-                <!-- ARCHITECTURE PIPELINE FLOW (STRICT RTL RIGHT-TO-LEFT) -->
-                <div class="pipeline-stage">
-                  <span class="pipeline-eyebrow mono-font">// مسیر جریان داده و اجزای اصلی (از راست به چپ)</span>
-                  <div class="pipeline-track" dir="rtl">
-                    <div
-                      v-for="(step, sIdx) in item.pipeline"
-                      :key="sIdx"
-                      class="pipeline-node-wrap"
-                    >
-                      <div class="pipeline-node" :class="step.type">
-                        <div class="node-top-row">
-                          <span class="node-step-num mono-font">{{ step.step }}</span>
-                          <span class="node-tech mono-font"><bdi dir="ltr">{{ step.tech }}</bdi></span>
-                        </div>
-                        <span class="node-name">{{ step.node }}</span>
-                      </div>
-                      <div v-if="sIdx < item.pipeline.length - 1" class="pipeline-connector" aria-hidden="true">
-                        <span class="connector-arrow">←</span>
-                      </div>
-                    </div>
-                  </div>
+                <div class="work-tags-list">
+                  <span v-for="tag in item.tags" :key="tag" class="work-tag" dir="ltr">{{ tag }}</span>
                 </div>
 
-                <!-- SCROLL-DRIVEN STICKY PHONE SHOWCASE (FOR NAVA) -->
-                <div
-                  v-if="item.screenshots && item.screenshots.length"
-                  :ref="(el) => { if (el) navaScrollWrapperRef = el; }"
-                  class="scroll-driven-gallery-wrapper"
-                >
-                  <div class="sticky-gallery-frame">
-                    <div class="gallery-control-bar">
-                      <div class="gallery-control-title-wrap">
-                        <div class="gallery-eyebrow-pill">
-                          <span class="pulse-indicator-small"></span>
-                          <span class="mono-font">// تصاویر واقعی محیط اپلیکیشن موبایل</span>
-                        </div>
-                        <h4 class="gallery-control-heading">
-                          پیمایش نماهای اپلیکیشن با اسکرول یا انتخاب تب
-                        </h4>
-                      </div>
-
-                      <div class="gallery-slide-pills">
-                        <button
-                          v-for="(shot, sIdx) in item.screenshots"
-                          :key="shot.id"
-                          type="button"
-                          class="slide-pill-btn"
-                          :class="{ active: activeNavaSlideIndex === sIdx }"
-                          @click.stop="scrollToNavaSlide(sIdx)"
-                          :title="shot.title"
-                        >
-                          <span class="mono-font">{{ shot.num }}</span>
-                          <span class="pill-badge-label">{{ shot.badge }}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div class="gallery-progress-line-track">
-                      <div
-                        class="gallery-progress-line-fill"
-                        :style="{ width: `${navaScrollProgress * 100}%` }"
-                      ></div>
-                    </div>
-
-                    <div
-                      class="phone-track-viewport"
-                      @touchstart.passive="onTrackTouchStart"
-                      @touchend.passive="onTrackTouchEnd"
-                    >
-                      <div
-                        :ref="(el) => { if (el) navaTrackRef = el; }"
-                        class="phone-track"
-                        :style="{
-                          transform: `translate3d(${navaTrackTranslateX}px, 0, 0)`,
-                        }"
-                      >
-                        <div
-                          v-for="(shot, sIdx) in item.screenshots"
-                          :key="shot.id"
-                          class="phone-mockup-card"
-                          :class="{ 'is-active-slide': activeNavaSlideIndex === sIdx }"
-                          role="button"
-                          tabindex="0"
-                          :aria-label="`بزرگ‌نمایی تصویر ${shot.title}`"
-                          @click.stop="openLightbox(item, sIdx)"
-                          @keydown.enter.prevent="openLightbox(item, sIdx)"
-                          @keydown.space.prevent="openLightbox(item, sIdx)"
-                        >
-                          <div class="phone-device-shell">
-                            <div class="phone-notch">
-                              <span class="notch-speaker"></span>
-                              <span class="notch-camera"></span>
-                            </div>
-
-                            <div class="phone-screen">
-                              <img
-                                :src="shot.src"
-                                :alt="shot.title"
-                                width="360"
-                                height="735"
-                                class="phone-screen-img"
-                                loading="lazy"
-                              />
-                              <div class="phone-glass-reflection"></div>
-                              <div class="phone-hover-overlay">
-                                <span class="zoom-chip">🔍 بزرگ‌نمایی</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div class="phone-info-block">
-                            <div class="phone-info-badge-row">
-                              <span class="phone-badge mono-font"><bdi dir="ltr">{{ shot.badge }}</bdi></span>
-                              <span class="phone-index mono-font">{{ shot.num }} / ۰۵</span>
-                            </div>
-                            <h5 class="phone-info-title">{{ shot.title }}</h5>
-                            <p class="phone-info-caption">{{ shot.caption }}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="gallery-scroll-hint-row">
-                      <span class="scroll-hint-text">
-                        <span class="desktop-only-hint">↓ برای جابه‌جایی بین نماها اسکرول کنید یا روی هر تصویر کلیک کنید</span>
-                        <span class="mobile-only-hint">↔ برای جابه‌جایی بین نماها بکشید یا تب بالا را بزنید</span>
-                      </span>
-                      <span class="scroll-counter-pill">
-                        نمای {{ toPersianDigits(activeNavaSlideIndex + 1) }} از {{ toPersianDigits(item.screenshots.length) }}
-                      </span>
-                    </div>
+                <!-- Metrics Strip: Strict RTL order (Label first, then Value) -->
+                <div class="work-metrics-strip">
+                  <div v-for="(m, idx) in item.metrics" :key="idx" class="metric-pill">
+                    <span class="metric-lbl">{{ m.label }}:</span>
+                    <span class="metric-val mono-font" dir="auto">{{ m.value }}</span>
                   </div>
                 </div>
+                <ProjectStack :steps="item.pipeline" />
+                <TrainingGallery v-if="item.slug === 'biodaroo-training-suite'" />
 
+                <LyraGallery v-if="item.slug === 'lyra-music-player'" />
                 <div class="dossier-grid">
                   <div class="dossier-card challenge-card">
                     <div class="card-tag-row">
@@ -813,10 +459,10 @@ const handleToggleMute = () => {
     <!-- ═══════════════════════════════════════════════
          03.5 EXPLORABLE SYSTEM ARCHITECTURES (DUAL LAB)
          ═══════════════════════════════════════════════ -->
-    <section id="sec-broker" class="section-container">
+    <section v-if="!english" id="sec-broker" class="section-container">
       <div class="section-eyebrow-row">
         <h2 class="section-title">کاوش تعاملی معماری</h2>
-        <span class="section-count mono-font">شبیه‌ساز آموزشی مفاهیم</span>
+        <span class="section-count mono-font">برای شروع یک شبیه‌ساز انتخاب کنید</span>
       </div>
 
       <div class="arch-tab-switcher-row">
@@ -824,7 +470,8 @@ const handleToggleMute = () => {
           type="button"
           class="arch-tab-pill-btn"
           :class="{ active: activeArchTab === 'broker' }"
-          @click="activeArchTab = 'broker'; playClick()"
+          :aria-expanded="activeArchTab === 'broker'"
+          @click="activeArchTab = activeArchTab === 'broker' ? null : 'broker'; playClick()"
         >
           <span class="tab-idx mono-font">۰۱</span>
           <span>کارگزار پیام (<bdi dir="ltr">Message Broker FIFO</bdi>)</span>
@@ -833,7 +480,8 @@ const handleToggleMute = () => {
           type="button"
           class="arch-tab-pill-btn"
           :class="{ active: activeArchTab === 'hardware' }"
-          @click="activeArchTab = 'hardware'; playClick()"
+          :aria-expanded="activeArchTab === 'hardware'"
+          @click="activeArchTab = activeArchTab === 'hardware' ? null : 'hardware'; playClick()"
         >
           <span class="tab-idx mono-font">۰۲</span>
           <span>ارتباط سخت‌افزار و دسکتاپ (<bdi dir="ltr">RS-485 / WPF</bdi>)</span>
@@ -842,7 +490,7 @@ const handleToggleMute = () => {
 
       <Transition name="fade-fast" mode="out-in">
         <InteractiveMessageBroker v-if="activeArchTab === 'broker'" key="broker" />
-        <InteractiveHardwareBridge v-else key="hardware" />
+        <InteractiveHardwareBridge v-else-if="activeArchTab === 'hardware'" key="hardware" />
       </Transition>
     </section>
 
@@ -857,12 +505,25 @@ const handleToggleMute = () => {
         <span class="section-count mono-font">اصول کاری در عمل</span>
       </div>
 
+      <details class="principles-more"><summary>اصول کاری من</summary>
       <div class="principles-grid">
         <div v-for="pr in engineeringPrinciples" :key="pr.number" class="principle-item">
           <span class="principle-num mono-font">{{ pr.number }}</span>
           <h3 class="principle-title">{{ pr.title }}</h3>
           <p class="principle-desc">{{ pr.description }}</p>
         </div>
+      </div>
+      </details>
+      <div class="field-notes">
+        <h3>یادداشت‌های فنی</h3>
+        <details>
+          <summary>وقتی کاغذ کیوسک تمام می‌شود، چه بر سر نوبت می‌آید؟</summary>
+          <p>ممکن است شماره در پایگاه داده ثبت شده باشد و چاپگر چند لحظه بعد خطا بدهد. در این حالت، شماره را روی صفحه نشان می‌دهیم و برای چاپ مجدد همان شناسه را می‌فرستیم. با این روش، تلاش دوباره برای چاپ جای مشتری را در صف عوض نمی‌کند.</p>
+        </details>
+        <details>
+          <summary>چطور دلیل کندی صف را پیدا کنیم؟</summary>
+          <p>برای هر پیام سه زمان را ثبت می‌کنیم. پیام چه زمانی وارد صف شد، پردازش چه زمانی شروع شد و چه زمانی تمام شد؟ اگر بیشتر زمان صرف انتظار شده، ظرفیت مصرف‌کننده‌ها را بررسی می‌کنیم. اگر اجرای کار طول کشیده، زمان پاسخ پایگاه داده و سرویس‌های وابسته را جداگانه اندازه می‌گیریم.</p>
+        </details>
       </div>
     </section>
 
@@ -885,6 +546,7 @@ const handleToggleMute = () => {
           </div>
           <span class="trajectory-company">{{ job.company }}</span>
           <p class="trajectory-desc">{{ job.summary }}</p>
+          <button class="career-link" @click="openCareerProject(job.id === 1 ? 'legacy-queue-systems' : 'biodaru-qms')">مشاهدهٔ معماری پروژه ↖</button>
         </div>
       </div>
     </section>
@@ -894,202 +556,52 @@ const handleToggleMute = () => {
     <!-- ═══════════════════════════════════════════════
          06. TECHNICAL SKILLS MATRIX
          ═══════════════════════════════════════════════ -->
-    <section id="sec-skills" class="section-container">
-      <div class="section-eyebrow-row">
-        <h2 class="section-title">مهارت‌ها و ابزارهای فنی</h2>
-        <span class="section-count mono-font">جعبه‌ابزار تخصصی</span>
-      </div>
-
-      <div class="skills-domains-grid">
-        <div v-for="domain in skillDomains" :key="domain.title" class="skill-domain-col">
-          <h3 class="domain-title"><bdi dir="auto">{{ domain.title }}</bdi></h3>
-          <ul class="domain-items-list">
-            <li v-for="it in domain.items" :key="it" class="domain-item">
-              <bdi dir="auto">{{ it }}</bdi>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <div class="hairline-divider"></div>
-
-    <!-- ═══════════════════════════════════════════════
-         07. CONNECT / CHANNELS
-         ═══════════════════════════════════════════════ -->
-    <section id="sec-connect" class="section-container">
-      <div class="section-eyebrow-row">
-        <h2 class="section-title">ارتباط</h2>
-        <span class="section-count mono-font">// راه‌های ارتباطی</span>
-      </div>
-
-      <p class="connect-lead">
-        خوشحال می‌شوم برای گفتگو درباره فرصت‌های همکاری، تبادل تجربه فنی یا پرسش درباره پروژه‌ها با من در ارتباط باشید.
-      </p>
-
-      <div class="connect-channels-list">
-        <div
-          class="channel-row"
-          @click="copyEmail"
-          @keydown.enter.prevent="copyEmail"
-          @keydown.space.prevent="copyEmail"
-          role="button"
-          tabindex="0"
-          title="کلیک برای کپی ایمیل"
-        >
-          <span class="channel-label">ایمیل</span>
-          <div class="channel-value-wrap">
-            <span class="channel-value mono-font" dir="ltr">{{ profile.contact.email }}</span>
-            <span class="channel-badge">{{ emailCopied ? 'کپی شد!' : 'کپی' }}</span>
-          </div>
-        </div>
-
-        <a :href="profile.contact.telegramUrl" target="_blank" rel="noopener" class="channel-row">
-          <span class="channel-label">تلگرام</span>
-          <div class="channel-value-wrap">
-            <span class="channel-value mono-font" dir="ltr">{{ profile.contact.telegramId }}</span>
-            <span class="channel-arrow">↗</span>
-          </div>
-        </a>
-
-        <a :href="profile.contact.linkedin" target="_blank" rel="noopener" class="channel-row">
-          <span class="channel-label">لینکدین</span>
-          <div class="channel-value-wrap">
-            <span class="channel-value mono-font" dir="ltr">{{ profile.contact.linkedinHandle }}</span>
-            <span class="channel-arrow">↗</span>
-          </div>
-        </a>
-
-        <a :href="profile.contact.githubUrl" target="_blank" rel="noopener" class="channel-row">
-          <span class="channel-label">گیت‌هاب</span>
-          <div class="channel-value-wrap">
-            <span class="channel-value mono-font" dir="ltr">{{ profile.contact.githubHandle }}</span>
-            <span class="channel-arrow">↗</span>
-          </div>
-        </a>
-
-        <a href="/resume/" @click.prevent="navigateToResume" class="channel-row">
-          <span class="channel-label">رزومه</span>
-          <div class="channel-value-wrap">
-            <span class="channel-value highlight-resume">مشاهده و چاپ نسخه A4</span>
-            <span class="channel-arrow">↗</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════
-         08. COLOPHON & FOOTER
-         ═══════════════════════════════════════════════ -->
+    </div>
+    <ProfileDetails :english="english" />
+    <ContactSection :english="english" />
     <footer class="editorial-colophon">
+      <nav class="site-links" :aria-label="english ? 'More pages' : 'صفحه‌های سایت'">
+        <a v-if="english" href="/">{{ profile.name }}</a>
+        <template v-else>
+          <a href="/projects/">پروژه‌ها</a>
+          <a href="/experience/">سوابق</a>
+          <a href="/skills/">مهارت‌ها</a>
+          <a href="/en/" lang="en" dir="ltr">English</a>
+        </template>
+      </nav>
       <div class="colophon-signature-row">
         <DigitalSignature />
       </div>
       <div class="colophon-bottom">
         <span class="colophon-copy mono-font">
-          © {{ new Date().getFullYear() }} • {{ profile.name }} — تهران، ایران
+          © {{ new Date().getFullYear() }} • {{ english ? profile.nameEn + ' · Tehran, Iran' : profile.name + ' — تهران، ایران' }}
         </span>
         <button
           type="button"
           class="colophon-top-link"
           @click="scrollToTop"
-          aria-label="بازگشت به بالای صفحه"
+          :aria-label="english ? 'Back to top' : 'بازگشت به بالای صفحه'"
         >
-          ↑ بازگشت به بالا
+          ↑ {{ english ? 'Back to top' : 'بازگشت به بالا' }}
         </button>
       </div>
     </footer>
-
-    <!-- FULLSCREEN LIGHTBOX MODAL -->
-    <Teleport to="body">
-      <Transition name="lightbox-fade">
-        <div
-          v-if="activeLightbox"
-          class="lightbox-backdrop"
-          role="dialog"
-          aria-modal="true"
-          :aria-label="activeLightbox.project.title"
-          @click.self="closeLightbox"
-        >
-          <div class="lightbox-shell">
-            <div class="lightbox-header">
-              <div class="lightbox-breadcrumbs">
-                <span class="lightbox-proj-title">{{ activeLightbox.project.title }}</span>
-                <span class="lightbox-sep">/</span>
-                <span class="lightbox-dev-badge mono-font">
-                  <bdi dir="ltr">{{ activeLightbox.project.screenshots[activeLightbox.index].badge }}</bdi>
-                </span>
-                <span class="lightbox-count mono-font">
-                  {{ toPersianDigits(activeLightbox.index + 1) }} از {{ toPersianDigits(activeLightbox.project.screenshots.length) }}
-                </span>
-              </div>
-              <button
-                type="button"
-                class="lightbox-close-btn"
-                @click="closeLightbox"
-                aria-label="بستن"
-              >
-                ✕
-              </button>
-            </div>
-
-            <!-- RTL Stage: Right button is Previous (›), Left button is Next (‹) -->
-            <div class="lightbox-stage" dir="rtl">
-              <button
-                type="button"
-                class="lightbox-nav-btn prev"
-                @click="prevLightbox"
-                aria-label="تصویر قبلی"
-                title="تصویر قبلی (کلید جهت راست)"
-              >
-                ›
-              </button>
-
-              <div class="lightbox-img-box">
-                <img
-                  :src="activeLightbox.project.screenshots[activeLightbox.index].src"
-                  :alt="activeLightbox.project.screenshots[activeLightbox.index].title"
-                  class="lightbox-img"
-                  :class="activeLightbox.project.screenshots[activeLightbox.index].aspect"
-                />
-              </div>
-
-              <button
-                type="button"
-                class="lightbox-nav-btn next"
-                @click="nextLightbox"
-                aria-label="تصویر بعدی"
-                title="تصویر بعدی (کلید جهت چپ)"
-              >
-                ‹
-              </button>
-            </div>
-
-            <div class="lightbox-footer">
-              <div class="lightbox-title-row">
-                <h4 class="lightbox-title">
-                  {{ activeLightbox.project.screenshots[activeLightbox.index].title }}
-                </h4>
-                <div class="lightbox-nav-helpers mono-font">
-                  <button type="button" class="helper-btn" @click="prevLightbox">→ قبلی</button>
-                  <span class="helper-sep">|</span>
-                  <button type="button" class="helper-btn" @click="nextLightbox">بعدی ←</button>
-                </div>
-              </div>
-              <p class="lightbox-desc">
-                {{ activeLightbox.project.screenshots[activeLightbox.index].caption }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
   </div>
 </template>
 
 <style scoped>
+.site-links {display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;font-size:.88rem}
+.site-links a {color:var(--text-secondary);text-underline-offset:4px}
+.site-links a:hover {color:var(--accent-ink)}
+.craft-container[dir=ltr] { direction: ltr; text-align: left; }
+.craft-container.is-paper { --accent-ink: #984020; --search-bg: #f8f4ec; }
+.craft-container.is-dark { --accent-ink: #89f4c4; --search-bg: #102024; }
 .craft-container {
-  max-width: 860px;
+  --accent-ink: #087354;
+  --search-bg: white;
+  max-width: 1000px;
+
+
   margin: 0 auto;
   padding: 44px 24px 80px;
   color: var(--text-main);
@@ -1126,7 +638,7 @@ const handleToggleMute = () => {
   direction: rtl;
 }
 
-@media (max-width: 1160px) {
+@media (max-width: 1160px), (max-height: 440px) {
   .floating-toc-rail {
     display: none;
   }
@@ -1136,7 +648,7 @@ const handleToggleMute = () => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: clamp(0px, 1vh, 12px);
   position: relative;
   padding: 8px 0;
 }
@@ -1157,6 +669,8 @@ const handleToggleMute = () => {
   background: none;
   border: none;
   padding: 4px 0;
+  min-height: 36px;
+  min-width: 40px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1208,6 +722,7 @@ const handleToggleMute = () => {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
+.toc-node-btn:focus-visible .toc-label-pill,
 .toc-node-btn:hover .toc-label-pill,
 .toc-node-btn.is-active .toc-label-pill {
   opacity: 1;
@@ -1274,15 +789,27 @@ const handleToggleMute = () => {
   gap: 14px;
 }
 
+.portrait {
+  border: none; padding: 0; border-radius: 22px; background: transparent;
+  margin: auto; width: min(90vw, 76dvh, 480px);
+}
+.portrait::backdrop { background: #051514cf; }
+.portrait img { display: block; width: 100%; height: auto; }
+.portrait button {
+  position: absolute; top: 12px; right: 12px; background: #102525e6; border: 1px solid #ffffff40;
+  color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; font-size: 1rem;
+}
 .masthead-avatar-link {
+  cursor: zoom-in; border: 0; padding: 0; background: transparent;
   display: block;
   flex-shrink: 0;
   border-radius: 50%;
 }
 
 .masthead-avatar {
-  width: 58px;
-  height: 58px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   object-fit: cover;
   display: block;
@@ -1294,13 +821,6 @@ const handleToggleMute = () => {
 .masthead-avatar-link:hover .masthead-avatar {
   transform: scale(1.04);
   border-color: var(--neon);
-}
-
-@media (max-width: 640px) {
-  .masthead-avatar {
-    width: 48px;
-    height: 48px;
-  }
 }
 
 .masthead-identity {
@@ -1316,6 +836,7 @@ const handleToggleMute = () => {
   color: var(--text-main);
   letter-spacing: -0.02em;
 }
+.name-short, .status-short { display: none; }
 
 .masthead-status {
   display: inline-flex;
@@ -1344,28 +865,6 @@ const handleToggleMute = () => {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.telemetry-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 11px;
-  border-radius: 6px;
-  background: var(--item-bg);
-  border: 1px solid var(--panel-border);
-  font-size: 0.78rem;
-  color: var(--text-soft);
-  user-select: none;
-}
-
-.telemetry-clock {
-  color: var(--text-main);
-  font-weight: 700;
-}
-
-.telemetry-sep {
-  color: var(--panel-border);
 }
 
 .masthead-btn {
@@ -1397,71 +896,67 @@ const handleToggleMute = () => {
 
 /* ─── 02. EDITORIAL HERO ─── */
 .editorial-hero {
-  padding: 28px 0 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  align-items: center;
+  gap: 6%;
+  --ink: #087354;
+  padding: 32px 0 24px;
   text-align: right;
+}
+.is-dark .editorial-hero { --ink: #89f4c4; }
+.is-paper .editorial-hero { --ink: #984020; }
+.specialty { color: var(--ink); font-size: .88rem; font-weight: 700; margin-bottom: 16px; }
+.craft-container[dir=ltr] { font-family: system-ui, sans-serif; }
+[dir=ltr] .editorial-hero { text-align: left; }
+[dir=ltr] .hero-statement { font-size: clamp(2rem,4.2vw,3.55rem); line-height: 1.09; letter-spacing: -.05em; }
+[dir=ltr] .hero-subtext { line-height: 1.65; text-align: left; }
+.hero-statement em { color: var(--ink); font-style: normal; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.hero-links > * {
+  padding: 10px 15px;
+  font: inherit;
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--text-main);
+  text-decoration: none;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  cursor: pointer;
+}
+.hero-links button { color: white; background: var(--ink); border-color: transparent; }
+.is-dark .hero-links button { color: #102725; }
+.hero-links > *:hover { box-shadow: 0 0 0 2px var(--ink); }
+@media(max-width: 800px) {
+  .editorial-hero { grid-template-columns: 1fr; gap: 32px; padding-top: 16px; }
+  .editorial-hero .queue { width: min(100%, 400px); justify-self: center; box-sizing: border-box; }
 }
 
 .hero-statement {
-  font-size: clamp(1.36rem, 3vw, 2rem);
+  font-size: clamp(1.65rem, 4.2vw, 2.95rem);
   font-weight: 850;
-  line-height: 1.52;
+  line-height: 1.48;
   color: var(--text-main);
-  margin: 0 0 18px 0;
+  margin: 0 0 20px 0;
   letter-spacing: -0.02em;
 }
 
+.is-light .hero-statement {
+  color: #09090b;
+}
+
 .hero-subtext {
-  font-size: 1.02rem;
+  font-size: 1.05rem;
   line-height: 1.95;
   color: var(--text-secondary);
-  margin: 0 0 22px 0;
-  text-align: right;
+  margin: 0;
 }
 
-.hero-cta-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+.is-light .hero-subtext {
+  color: #27272a;
 }
 
-.hero-cta-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  border: 1px solid var(--panel-border);
-  background: var(--item-bg);
-  color: var(--text-main);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.hero-cta-btn.primary {
-  background: var(--neon);
-  border-color: var(--neon);
-  color: #ffffff;
-}
-
-.hero-cta-btn.primary:hover {
-  opacity: 0.92;
-  transform: translateY(-1px);
-}
-
-.hero-cta-btn:not(.primary):hover {
-  border-color: var(--neon);
-  background: var(--item-hover-bg);
-}
-
-.hero-cta-btn.ghost {
-  background: transparent;
-  color: var(--text-secondary);
-}
-
-/* ─── HAIRLINE DIVIDERS ─── */
+/* ─── REACTIVE HAIRLINE DIVIDERS ─── */
 .hairline-divider {
   width: 100%;
   height: 1px;
@@ -1472,7 +967,7 @@ const handleToggleMute = () => {
     var(--panel-border) 85%,
     transparent 100%
   );
-  margin: 38px 0;
+  margin: clamp(18px, 2.4vw, 30px) 0;
 }
 
 /* ─── SECTION COMMON ─── */
@@ -1504,30 +999,31 @@ const handleToggleMute = () => {
 
 /* ─── 03. SELECTED WORKS ─── */
 .editorial-works-stream {
+  gap:20px;
   display: flex;
   flex-direction: column;
 }
 
-/* Only gently dim sibling rows on pointer hover when NO project dossier is expanded */
-@media (hover: hover) {
-  .editorial-works-stream:not(.has-expanded):hover .work-row:not(:hover) {
-    opacity: 0.58;
-  }
-}
-
 .work-row {
-  border-bottom: 1px solid var(--panel-border);
-  transition: opacity 0.25s ease, background 0.2s ease;
-  padding: 24px 12px;
-  margin: 0 -12px;
-  border-radius: 8px;
-  text-align: right;
+  border: 1px solid var(--panel-border);
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: 18px;
+  transition: background .2s, border-color .2s;
 }
-
-.work-row:last-child {
-  border-bottom: none;
+.work-row:hover, .work-row:focus-within, .work-row.is-expanded {
+  border-color: var(--accent-ink);
 }
-
+.work-row-main .work-title-wrap { display: grid; gap: 3px; }
+.work-row-main .work-header { gap: 14px; align-items: center; }
+.dossier-capsule .work-tagline { margin-bottom: 12px; }
+.dossier-capsule .work-tags-list { gap: 6px; }
+.dossier-capsule .work-tag { border: none; background: transparent; padding: 0; }
+.dossier-capsule .work-tag + .work-tag { border-inline-start: 1px solid var(--panel-border); border-radius: 0; padding-inline-start: 10px; }
+.dossier-capsule .metric-pill { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .work-row-main .work-header { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+  .work-row-main .work-toggle-btn { grid-column: 2; justify-self: start; }
+}
 .work-row:hover {
   background: var(--item-hover-bg);
 }
@@ -1595,7 +1091,9 @@ const handleToggleMute = () => {
   color: var(--text-soft);
 }
 
+.principles-more summary { cursor:pointer; color:var(--accent-ink); font-weight:650; padding-block:12px; }
 .work-toggle-btn {
+  text-decoration:none;
   background: var(--item-bg);
   border: 1px solid var(--panel-border);
   border-radius: 6px;
@@ -1750,125 +1248,6 @@ const handleToggleMute = () => {
 }
 
 /* ─── ARCHITECTURE PIPELINE (STRICT RTL) ─── */
-.pipeline-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 8px;
-  border: 1px solid var(--panel-border);
-  background: rgba(148, 163, 184, 0.04);
-  overflow-x: auto;
-}
-
-.pipeline-eyebrow {
-  font-size: 0.74rem;
-  color: var(--text-soft);
-  font-weight: 600;
-}
-
-.pipeline-track {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-  direction: rtl;
-}
-
-@media (max-width: 720px) {
-  .pipeline-stage {
-    overflow-x: visible;
-    padding: 12px 10px;
-  }
-  .pipeline-track {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .pipeline-connector {
-    display: none !important;
-  }
-}
-
-@media (max-width: 420px) {
-  .pipeline-track {
-    grid-template-columns: 1fr;
-  }
-}
-
-.pipeline-node-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-}
-
-.pipeline-node {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 9px 10px;
-  border-radius: 7px;
-  background: var(--item-bg);
-  border: 1px solid var(--panel-border);
-  text-align: right;
-}
-
-.node-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.node-step-num {
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: var(--neon);
-}
-
-.pipeline-node.hw {
-  border-color: rgba(245, 158, 11, 0.5);
-}
-
-.pipeline-node.engine {
-  border-color: rgba(56, 189, 248, 0.5);
-}
-
-.pipeline-node.client {
-  border-color: rgba(16, 185, 129, 0.5);
-}
-
-.pipeline-node.db,
-.pipeline-node.queue {
-  border-color: rgba(168, 85, 247, 0.5);
-}
-
-.node-name {
-  font-size: 0.78rem;
-  font-weight: 750;
-  color: var(--text-main);
-  line-height: 1.45;
-}
-
-.node-tech {
-  font-size: 0.68rem;
-  color: var(--text-soft);
-}
-
-.pipeline-connector {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--neon);
-  font-weight: 800;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-  padding: 0 2px;
-}
-
 .dossier-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1982,12 +1361,39 @@ const handleToggleMute = () => {
 
 /* ─── 05. CAREER TRAJECTORY ─── */
 .trajectory-list {
+  border-inline-start: 1px solid var(--panel-border);
+  margin-inline-start: 8px;
+  padding-inline-start: 28px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
+.trajectory-item::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -34px;
+  top: 10px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-ink) 13%, transparent);
+}
+.career-link {
+  align-self: flex-start;
+  font: inherit;
+  font-weight: 700;
+  font-size: .9rem;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  color: var(--accent-ink);
+}
+.career-link:hover { text-decoration: underline; }
 .trajectory-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2028,145 +1434,8 @@ const handleToggleMute = () => {
 }
 
 /* ─── 06. SKILLS MATRIX ─── */
-.skills-domains-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-
-@media (max-width: 720px) {
-  .skills-domains-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.skill-domain-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 22px 16px;
-  background: var(--item-bg);
-  border: 1px solid var(--panel-border);
-  border-radius: 12px;
-  text-align: center;
-}
-
-.domain-title {
-  font-size: 0.96rem;
-  font-weight: 800;
-  color: var(--text-main);
-  margin: 0 0 16px 0;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--panel-border);
-  width: 100%;
-}
-
-.domain-items-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-}
-
-.domain-item {
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-  padding: 5px 12px;
-  border-radius: 6px;
-  background: var(--item-hover-bg);
-  border: 1px solid var(--panel-border);
-  width: 100%;
-  max-width: 225px;
-  text-align: center;
-  font-weight: 550;
-}
-
-/* ─── 07. CONNECT CHANNELS ─── */
-.connect-lead {
-  font-size: 0.95rem;
-  line-height: 1.85;
-  color: var(--text-secondary);
-  margin: 0 0 20px 0;
-}
-
-.connect-channels-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--panel-border);
-}
-
-.channel-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px 8px;
-  border-bottom: 1px solid var(--panel-border);
-  color: inherit;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-}
-
-.channel-row:hover {
-  background: var(--item-hover-bg);
-  padding-right: 14px;
-  padding-left: 14px;
-}
-
-.channel-label {
-  font-size: 0.94rem;
-  font-weight: 750;
-  color: var(--text-main);
-}
-
-.channel-value-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.channel-value {
-  font-size: 0.88rem;
-  color: var(--text-soft);
-}
-
-.channel-row:hover .channel-value {
-  color: var(--text-main);
-}
-
-.highlight-resume {
-  color: var(--text-main) !important;
-  font-weight: 750;
-}
-
-.channel-badge {
-  font-size: 0.74rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--item-hover-bg);
-  border: 1px solid var(--panel-border);
-  color: #059669;
-  font-weight: 600;
-}
-
-.channel-arrow {
-  font-size: 0.85rem;
-  color: var(--text-soft);
-  transition: transform 0.2s ease;
-}
-
-.channel-row:hover .channel-arrow {
-  color: var(--text-main);
-  transform: translate(-3px, -3px);
-}
-
-/* ─── 08. COLOPHON & FOOTER ─── */
 .editorial-colophon {
-  margin-top: 56px;
+  margin-top: 20px;
   padding-top: 24px;
   border-top: 1px solid var(--panel-border);
   display: flex;
@@ -2218,546 +1487,6 @@ const handleToggleMute = () => {
   border: 1px solid var(--panel-border);
   color: var(--neon);
   font-weight: 600;
-}
-
-/* ─── SCROLL-DRIVEN STICKY PHONE SHOWCASE ─── */
-.scroll-driven-gallery-wrapper {
-  position: relative;
-  min-height: 210vh;
-  margin: 8px 0 18px;
-}
-
-@media (max-width: 768px) {
-  .scroll-driven-gallery-wrapper {
-    min-height: auto;
-  }
-}
-
-.sticky-gallery-frame {
-  position: sticky;
-  top: clamp(24px, 4vh, 44px);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 18px;
-  border-radius: 14px;
-  border: 1px solid var(--panel-border);
-  background: var(--panel-bg);
-  z-index: 10;
-}
-
-@media (max-width: 768px) {
-  .sticky-gallery-frame {
-    position: relative;
-    top: 0;
-    padding: 12px 10px;
-    gap: 8px;
-  }
-}
-
-.gallery-control-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.gallery-control-title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.gallery-eyebrow-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  color: var(--text-soft);
-}
-
-.pulse-indicator-small {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--neon);
-}
-
-.gallery-control-heading {
-  font-size: 0.94rem;
-  font-weight: 800;
-  color: var(--text-main);
-  margin: 0;
-}
-
-.gallery-slide-pills {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--item-hover-bg);
-  padding: 3px 4px;
-  border-radius: 8px;
-  border: 1px solid var(--panel-border);
-  flex-wrap: wrap;
-}
-
-.slide-pill-btn {
-  background: transparent;
-  border: none;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 0.73rem;
-  color: var(--text-soft);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.2s ease;
-}
-
-.slide-pill-btn.active {
-  background: var(--panel-bg);
-  color: var(--text-main);
-  font-weight: 750;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-}
-
-.pill-badge-label {
-  font-size: 0.68rem;
-}
-
-@media (max-width: 580px) {
-  .pill-badge-label {
-    display: none;
-  }
-}
-
-.gallery-progress-line-track {
-  width: 100%;
-  height: 3px;
-  background: var(--panel-border);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.gallery-progress-line-fill {
-  height: 100%;
-  background: var(--neon);
-  border-radius: 2px;
-  transition: width 0.1s linear;
-}
-
-.phone-track-viewport {
-  width: 100%;
-  overflow: hidden;
-  position: relative;
-  padding: 10px 0 14px;
-  direction: rtl;
-}
-
-.phone-track {
-  display: flex;
-  align-items: flex-start;
-  gap: 22px;
-  width: max-content;
-  padding: 4px 10px;
-  direction: rtl;
-  will-change: transform;
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (max-width: 768px) {
-  .phone-track {
-    gap: 16px;
-    padding: 4px calc((100% - clamp(170px, 54vw, 206px)) / 2);
-  }
-}
-
-.phone-mockup-card {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: clamp(148px, 17vw, 176px);
-  cursor: pointer;
-  transition: transform 0.28s ease, opacity 0.28s ease;
-  opacity: 0.72;
-}
-
-@media (max-width: 768px) {
-  .phone-mockup-card {
-    width: clamp(170px, 54vw, 206px);
-    opacity: 0.5;
-  }
-}
-
-.phone-mockup-card:hover,
-.phone-mockup-card.is-active-slide {
-  opacity: 1;
-  transform: translateY(-3px);
-}
-
-.phone-device-shell {
-  position: relative;
-  height: clamp(240px, 32vh, 312px);
-  aspect-ratio: 9 / 19.5;
-  width: auto;
-  margin: 0 auto;
-  border-radius: 24px;
-  padding: 6px;
-  background: #090d16;
-  border: 2px solid var(--panel-border);
-  box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.32);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.phone-mockup-card.is-active-slide .phone-device-shell {
-  border-color: var(--neon);
-}
-
-.phone-notch {
-  position: absolute;
-  top: 9px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 42px;
-  height: 5px;
-  background: #000000;
-  border-radius: 999px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  pointer-events: none;
-}
-
-.notch-speaker {
-  width: 16px;
-  height: 2px;
-  background: #334155;
-  border-radius: 2px;
-}
-
-.notch-camera {
-  width: 2.5px;
-  height: 2.5px;
-  background: #0284c7;
-  border-radius: 50%;
-}
-
-.phone-screen {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #000000;
-}
-
-.phone-screen-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.phone-glass-reflection {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    transparent 60%
-  );
-  pointer-events: none;
-}
-
-.phone-hover-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 15, 26, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.phone-mockup-card:hover .phone-hover-overlay,
-.phone-mockup-card:focus-visible .phone-hover-overlay {
-  opacity: 1;
-}
-
-.zoom-chip {
-  font-size: 0.72rem;
-  padding: 5px 11px;
-  background: rgba(0, 0, 0, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  color: #fff;
-  font-weight: 600;
-}
-
-.phone-info-block {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  text-align: right;
-  padding: 0 2px;
-}
-
-.phone-info-badge-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.phone-badge {
-  font-size: 0.65rem;
-  color: var(--neon);
-  font-weight: 700;
-}
-
-.phone-index {
-  font-size: 0.65rem;
-  color: var(--text-soft);
-}
-
-.phone-info-title {
-  font-size: 0.78rem;
-  font-weight: 750;
-  color: var(--text-main);
-  margin: 0;
-  line-height: 1.4;
-}
-
-.phone-info-caption {
-  font-size: 0.7rem;
-  color: var(--text-soft);
-  margin: 0;
-  line-height: 1.52;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.gallery-scroll-hint-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--panel-border);
-  font-size: 0.73rem;
-  color: var(--text-soft);
-}
-
-.mobile-only-hint {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .desktop-only-hint {
-    display: none;
-  }
-  .mobile-only-hint {
-    display: inline;
-  }
-}
-
-.scroll-counter-pill {
-  font-weight: 700;
-  color: var(--text-main);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* ─── LIGHTBOX MODAL ─── */
-.lightbox-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100000;
-  background: rgba(4, 7, 13, 0.92);
-  backdrop-filter: blur(18px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.lightbox-shell {
-  max-width: 980px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-height: 94vh;
-}
-
-.lightbox-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  direction: rtl;
-}
-
-.lightbox-breadcrumbs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.84rem;
-  color: #cbd5e1;
-  flex-wrap: wrap;
-}
-
-.lightbox-proj-title {
-  font-weight: 750;
-  color: #fff;
-}
-
-.lightbox-sep {
-  opacity: 0.45;
-}
-
-.lightbox-dev-badge {
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #38bdf8;
-  font-size: 0.74rem;
-}
-
-.lightbox-count {
-  font-size: 0.76rem;
-  color: #94a3b8;
-  white-space: nowrap;
-}
-
-.lightbox-close-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  color: #fff;
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.05rem;
-  cursor: pointer;
-}
-
-.lightbox-stage {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex: 1;
-  min-height: 200px;
-}
-
-.lightbox-nav-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 1.5rem;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.lightbox-img-box {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  max-height: 72vh;
-  overflow: hidden;
-}
-
-.lightbox-img {
-  max-width: 100%;
-  max-height: 72vh;
-  object-fit: contain;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.lightbox-footer {
-  direction: rtl;
-  text-align: right;
-  padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.lightbox-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.lightbox-title {
-  font-size: 0.94rem;
-  font-weight: 750;
-  color: #fff;
-  margin: 0;
-}
-
-.lightbox-nav-helpers {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.helper-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
-  border-radius: 6px;
-  padding: 3px 10px;
-  font-size: 0.76rem;
-  cursor: pointer;
-}
-
-.helper-sep {
-  opacity: 0.4;
-  color: #fff;
-}
-
-.lightbox-desc {
-  font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.78);
-  margin: 0;
-  line-height: 1.7;
-}
-
-.lightbox-fade-enter-active,
-.lightbox-fade-leave-active {
-  transition: opacity 0.22s ease;
-}
-
-.lightbox-fade-enter-from,
-.lightbox-fade-leave-to {
-  opacity: 0;
 }
 
 .expand-dossier-enter-active,
@@ -2819,5 +1548,43 @@ const handleToggleMute = () => {
 .tab-idx {
   font-size: 0.72rem;
   opacity: 0.88;
+}
+.craft-container :deep(.step-idx),
+.craft-container :deep(.sig-label),
+.craft-container .tab-idx { color: currentColor; opacity: 1; }
+.field-notes { margin-top: 32px; }
+.field-notes details { padding: 14px 0; border-top: 1px solid var(--panel-border); }
+.field-notes summary { cursor: pointer; font-weight: 700; color: var(--accent-ink); }
+.field-notes p { line-height: 2; max-width: 72ch; }
+@media(prefers-reduced-motion: reduce) {
+  .craft-container :deep(*) { animation: none !important; transition: none !important; }
+}
+
+.masthead-actions { flex-wrap: wrap; }
+@media(max-width: 700px) {
+  .masthead { padding-bottom: 12px; gap: 8px; flex-wrap: nowrap; }
+  .masthead-brand { gap: 10px; min-width: 0; flex: 1; }
+  .masthead-avatar { width: 48px; height: 48px; }
+  .masthead-identity { min-width: 0; gap: 1px; }
+  .masthead-name { font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name-full, .status-full { display: none; }
+  .name-short, .status-short { display: inline; }
+  .masthead-status { font-size: 0.7rem; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .masthead-actions { gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
+  .masthead-btn { padding: 4px 8px; font-size: 0.75rem; }
+  .masthead-btn.mute-toggle { padding: 4px 6px; font-size: 0.78rem; }
+  .editorial-hero { padding-block: 16px; gap: 22px; }
+  .hero-links { margin-top: 16px; gap: 7px; }
+  .hero-links > * { font-size: .85rem; padding: 9px 10px; }
+  .section-eyebrow-row { margin-bottom: 16px; }
+}
+@media (min-width:1161px) and (max-width:1320px) {
+  .floating-toc-rail { right: 12px; }
+  .toc-label-pill { position:absolute; right:36px; }
+  .toc-node-btn.is-active:not(:hover):not(:focus-visible) .toc-label-pill { opacity:0; }
+}
+@media (max-height:540px) {
+  .toc-rail-track { gap:0; }
+  .toc-node-btn { padding:0; }
 }
 </style>

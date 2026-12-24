@@ -14,7 +14,7 @@ import {
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(projectRoot, "dist");
 const publicDir = path.join(projectRoot, "public");
-const siteUrl = "https://alirezalotfimoghaddam.ir";
+const siteUrl = "https://alirz.ir";
 const todayIso = new Date().toISOString().slice(0, 10);
 
 // 1. Keep public/dynamicData & dist/dynamicData synced with portfolioData.js
@@ -31,7 +31,23 @@ async function syncJsonEndpoints(baseDir) {
 
 await Promise.all([syncJsonEndpoints(publicDir), syncJsonEndpoints(distDir)]);
 
-const template = await readFile(path.join(distDir, "index.html"), "utf8");
+import { build } from 'vite';
+
+import { pathToFileURL } from 'node:url';
+
+// Render the same Vue markup and scoped styles that the browser uses.
+const outDir = path.resolve('node_modules/.vite/portfolio-ssr');
+process.env.NODE_ENV = 'production';
+await build({ logLevel: 'error', build: { ssr: 'scripts/render-home.js', outDir, emptyOutDir: false } });
+const { renderHome } = await import(pathToFileURL(path.join(outDir, 'render-home.js')).href);
+const home = await renderHome('fa');
+const englishHome = await renderHome('en');
+const baseHtml = await readFile(path.join(distDir, "index.html"), "utf8");
+const cssTag = baseHtml.match(/<link rel="stylesheet" crossorigin href="(\/assets\/index-[^"]+\.css)">/);
+const inlineCss = cssTag ? await readFile(path.join(distDir, cssTag[1]), "utf8") : "";
+const template = cssTag
+  ? baseHtml.replace(cssTag[0], () => '<style>' + inlineCss + '</style>')
+  : baseHtml;
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -85,8 +101,9 @@ function personSchema() {
 }
 
 function renderPage({ routePath, title, description, content, type = "website", schema }) {
+  const isHome = routePath === "/" || routePath === "/en/";
   const canonical = routeUrl(routePath);
-  let html = template
+  let html = (isHome ? template : baseHtml)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
     .replace(
       /<meta\s+name="description"[\s\S]*?\/>/,
@@ -122,9 +139,28 @@ function renderPage({ routePath, title, description, content, type = "website", 
     )
     .replace(
       '<div id="app"></div>',
-      `<div id="app"><div class="static-seo-content">${content}</div></div>`
+      `<div id="app">${isHome ? content : `<div class="static-seo-content">${content}</div>`}</div>`
     );
 
+  if (isHome) {
+    const locale = routePath === '/' ? 'fa' : 'en';
+    html = html.replace('<div id="app">', '<div id="app" data-prerendered="' + locale + '">')
+      .replace('</head>', `<link rel="alternate" hreflang="fa" href="${siteUrl}/">
+    <link rel="alternate" hreflang="en" href="${siteUrl}/en/">
+    <link rel="alternate" hreflang="x-default" href="${siteUrl}/">
+  </head>`);
+    if (locale === 'en') html = html.replace('lang="fa" dir="rtl"', 'lang="en" dir="ltr"')
+      .replace('content="fa_IR"', 'content="en_US"').replace('og:locale:alternate" content="en_US"', 'og:locale:alternate" content="fa_IR"');
+  }
+  const project = flagshipProjects.find(p => routePath === '/projects/' + p.slug + '/');
+  if (project && project.slug !== 'lyra-music-player') {
+    html = html.replaceAll('/og-banner.jpg', '/projects/' + project.slug + '/share.jpg')
+      .replace(/(<meta (?:name="twitter:image:alt"|property="og:image:alt") content=")[^"]*/g, '$1' + escapeHtml(project.title));
+  }
+  if (['/lyra/', '/projects/lyra-music-player/'].includes(routePath)) {
+    html = html.replaceAll('/og-banner.jpg', '/projects/lyra/share.jpg')
+      .replace(/(<meta (?:name="twitter:image:alt"|property="og:image:alt") content=")[^"]*/g, '$1Lyra Music Player | لایرا');
+  }
   if (schema) {
     html = html.replace("</head>", `    ${structuredDataScript(schema)}\n  </head>`);
   }
@@ -141,7 +177,7 @@ async function writeRoute({
   content,
   type = "website",
   schema,
-  lastmod = todayIso,
+  lastmod,
   changefreq = "monthly",
   priority = "0.8",
 }) {
@@ -150,6 +186,13 @@ async function writeRoute({
   await mkdir(routeDirectory, { recursive: true });
   const page = renderPage({ routePath, title, description, content, type, schema });
   await writeFile(path.join(routeDirectory, "index.html"), page, "utf8");
+  if (!page.includes(`<link rel="canonical" href="${routeUrl(routePath)}"`) ||
+      (page.match(/<h1(?:\s|>)/g) || []).length !== 1 || /<meta name="robots" content="noindex/.test(page)) {
+    throw new Error('Invalid canonical, heading or robots metadata for ' + routePath);
+  }
+  for (const match of page.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    JSON.parse(match[1]);
+  }
   sitemapEntries.push({ loc: routeUrl(routePath), lastmod, changefreq, priority });
 }
 
@@ -168,39 +211,33 @@ function navLinksHtml() {
 // 1. Homepage (/)
 await writeRoute({
   routePath: "/",
-  title: "علیرضا لطفی (لطفی مقدم) | Alireza Lotfi — Software Engineer",
+  title: "علیرضا لطفی مقدم | Alireza Lotfi Moghaddam — Software Engineer",
   description:
-    "پورتفولیوی علیرضا لطفی مقدم، مهندس نرم‌افزار با تمرکز بر C#، ASP.NET Core، WPF، سامانه‌های نوبت‌دهی و ارتباط با سخت‌افزار.",
+    "علیرضا لطفی مقدم، مهندس نرم‌افزار و توسعه‌دهندهٔ .NET و ASP.NET Core. رزومه، سوابق شغلی و پروژه‌های نوبت‌دهی بانکی، احراز هویت، آموزش آنلاین و پخش موسیقی لایرا.",
   priority: "1.0",
   changefreq: "weekly",
-  content: `
-    <header>
-      <h1>${escapeHtml(profileData.name)} — ${escapeHtml(profileData.role)}</h1>
-      <p>${escapeHtml(profileData.heroHeadline)}</p>
-      <p>${escapeHtml(profileData.heroSubtext)}</p>
-    </header>
-    ${navLinksHtml()}
-    <section>
-      <h2>پروژه‌های منتخب</h2>
-      ${flagshipProjects
-        .map(
-          (p) => `
-          <article>
-            <h3><a href="/projects/${escapeHtml(p.slug)}/">${escapeHtml(p.title)}</a></h3>
-            <p>${escapeHtml(p.description)}</p>
-          </article>`
-        )
-        .join("")}
-    </section>
-  `,
+  content: home,
   schema: {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     "@id": `${siteUrl}/#profile`,
     url: `${siteUrl}/`,
+    inLanguage: "fa",
     name: "علیرضا لطفی مقدم | Alireza Lotfi Moghaddam",
     mainEntity: personSchema(),
   },
+});
+
+await writeRoute({
+  routePath: "/en/",
+  title: "Alireza Lotfi Moghaddam | Software Engineer",
+  description: "Alireza Lotfi Moghaddam, .NET software engineer in Tehran. Explore my work on bank queues, biometric verification, staff training and the Lyra music player.",
+  content: englishHome,
+  schema: {
+    "@context": "https://schema.org", "@type": "ProfilePage",
+    "@id": siteUrl + "/en/#profile", url: siteUrl + "/en/", inLanguage: "en",
+    mainEntity: personSchema()
+  }
 });
 
 // 2. Projects Index (/projects/)
@@ -208,7 +245,7 @@ await writeRoute({
   routePath: "/projects/",
   title: "پروژه‌ها | علیرضا لطفی مقدم",
   description:
-    "بررسی فنی پروژه‌های نوبت‌دهی شعب بانکی، احراز هویت بیومتریک بیودارو، اپلیکیشن نوا و نمونه معماری‌های دات‌نت.",
+    "بررسی فنی پروژه‌های نوبت‌دهی شعب بانکی، احراز هویت بیومتریک بیودارو، اپلیکیشن لایرا و نمونه معماری‌های دات‌نت.",
   priority: "0.9",
   changefreq: "weekly",
   content: `
@@ -379,23 +416,31 @@ await writeRoute({
 });
 
 // 7. Generate clean, accurate sitemap.xml (no false hreflang="en" pointing to Persian URLs)
-const extraDocs = [
-  { loc: `${siteUrl}/llms.txt`, lastmod: todayIso, changefreq: "monthly", priority: "0.7" },
-  { loc: `${siteUrl}/llms-full.txt`, lastmod: todayIso, changefreq: "monthly", priority: "0.6" },
-];
+
+
+const lyra = flagshipProjects.find(p => p.slug === 'lyra-music-player');
+await writeRoute({
+  routePath: '/lyra/',
+  title: 'لایرا | پخش‌کنندهٔ موسیقی آفلاین برای اندروید و ویندوز',
+  description: 'لایرا با بیش از ۳۰۰ نصب، پخش موسیقی آفلاین، متن همگام ترانه و اکولایزر. دانلود از کافه‌بازار و مایکت.',
+  content: `<h1>${escapeHtml(lyra.title)}</h1><p>${escapeHtml(lyra.description)}</p>
+    <p><a href="/">علیرضا لطفی مقدم</a> · <a href="/projects/lyra-music-player/">بررسی فنی لایرا</a></p>
+    ${lyra.links.map(link => `<a href="${escapeHtml(link.url)}">${escapeHtml(link.title)}</a>`).join(' ')}`,
+  schema: {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+    name: 'Lyra', author: personSchema(), operatingSystem: 'Android, Windows', applicationCategory: 'MultimediaApplication',
+    image: routeUrl('/projects/lyra/share.jpg'), url: routeUrl('/lyra/')
+  }
+});
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...sitemapEntries, ...extraDocs]
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries
   .map(
     (entry) => `  <url>
-    <loc>${entry.loc}</loc>
-    <lastmod>${entry.lastmod}</lastmod>
+    <loc>${entry.loc}</loc>${entry.lastmod ? `\n    <lastmod>${entry.lastmod}</lastmod>` : ''}
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>
-    <xhtml:link rel="alternate" hreflang="fa" href="${entry.loc}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${entry.loc}" />
   </url>`
   )
   .join("\n")}
@@ -408,3 +453,11 @@ await Promise.all([
 ]);
 
 console.log(`Generated ${sitemapEntries.length} static routes and synced sitemap.xml.`);
+
+// Keep existing bookmarks working after the Lyra rename.
+const legacyPlayer = path.join(distDir, "projects", "nava-music-player");
+await mkdir(legacyPlayer, { recursive: true });
+await writeFile(path.join(legacyPlayer, "index.html"),
+  '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/projects/lyra-music-player/"><a href="/projects/lyra-music-player/">Lyra</a>');
+
+console.log(`Generated ${sitemapEntries.length} crawlable portfolio routes.`);

@@ -1,10 +1,10 @@
-const siteUrl = "https://alirezalotfimoghaddam.ir";
+const siteUrl = "https://alirz.ir";
 const siteName = "علیرضا لطفی مقدم | Alireza Lotfi";
 const defaultTitle =
-  "علیرضا لطفی (لطفی مقدم) | Alireza Lotfi — Software Engineer";
+  "علیرضا لطفی مقدم | Alireza Lotfi Moghaddam — Software Engineer";
 const defaultDescription =
   "پورتفولیوی علیرضا لطفی مقدم، مهندس نرم‌افزار با تمرکز بر C#، ASP.NET Core، WPF، سامانه‌های نوبت‌دهی و ارتباط با سخت‌افزار.";
-const defaultImage = `${siteUrl}/og-banner.png`;
+const defaultImage = `${siteUrl}/og-banner.jpg`;
 
 const upsertMeta = (selector, attributes) => {
   if (typeof document === "undefined") return;
@@ -71,8 +71,7 @@ export function useSEO() {
     const canonicalUrl = toAbsoluteUrl(path);
     const absoluteImage = image.startsWith("http") ? image : toAbsoluteUrl(image);
     document.title = title;
-    document.documentElement.lang = "fa";
-    document.documentElement.dir = "rtl";
+
 
     upsertMeta('meta[name="description"]', {
       name: "description",
@@ -96,6 +95,10 @@ export function useSEO() {
       property: "og:image",
       content: absoluteImage,
     });
+    upsertMeta('meta[property="og:image:type"]', {
+      property: "og:image:type",
+      content: absoluteImage.endsWith(".png") ? "image/png" : "image/jpeg",
+    });
     upsertMeta('meta[name="twitter:card"]', {
       name: "twitter:card",
       content: "summary_large_image",
@@ -113,6 +116,24 @@ export function useSEO() {
       content: absoluteImage,
     });
     upsertLink("canonical", canonicalUrl);
+    const isHome = path === '/' || path === '/en/';
+    for (const [lang, suffix] of [['fa', '/'], ['en', '/en/'], ['x-default', '/']]) {
+      const existing = document.head.querySelector(`link[hreflang="${lang}"]`);
+      if (!isHome) {
+        existing?.remove();
+      } else if (!existing) {
+        const link = document.createElement('link');
+        Object.assign(link, { rel: 'alternate', hreflang: lang, href: siteUrl + suffix });
+        document.head.appendChild(link);
+      }
+    }
+    const en = document.documentElement.lang === 'en';
+    for (const [property, content] of [['og:locale', en ? 'en_US' : 'fa_IR'], ['og:locale:alternate', en ? 'fa_IR' : 'en_US']]) {
+      upsertMeta(`meta[property="${property}"]`, { property, content });
+    }
+    const alt = structuredData?.['@type'] === 'SoftwareSourceCode' ? structuredData.name : absoluteImage.includes('/lyra/') ? 'Lyra Music Player | لایرا' : 'علیرضا لطفی مقدم | Alireza Lotfi Moghaddam';
+    upsertMeta('meta[property="og:image:alt"]', { property: 'og:image:alt', content: alt });
+    upsertMeta('meta[name="twitter:image:alt"]', { name: 'twitter:image:alt', content: alt });
     setStructuredData(structuredData);
   };
 
