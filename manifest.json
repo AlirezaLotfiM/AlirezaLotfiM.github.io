@@ -14,13 +14,13 @@
   "categories": ["developer", "portfolio", "technology"],
   "icons": [
     {
-      "src": "pwa-192x192.png",
+      "src": "pwa-192x192.png?v=al",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "pwa-512x512.png",
+      "src": "pwa-512x512.png?v=al",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
@@ -31,13 +31,13 @@
       "name": "پروژه‌ها",
       "short_name": "پروژه‌ها",
       "url": "/projects/",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/pwa-192x192.png?v=al", "sizes": "192x192" }]
     },
     {
       "name": "رزومه",
       "short_name": "رزومه",
       "url": "/MyResume.pdf",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/pwa-192x192.png?v=al", "sizes": "192x192" }]
     }
   ]
 }

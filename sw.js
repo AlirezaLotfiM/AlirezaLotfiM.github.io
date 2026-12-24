@@ -1,5 +1,5 @@
 const swUrl = new URL(self.location.href);
-const SW_VERSION = swUrl.searchParams.get('v') || 'dev';
+const SW_VERSION = (swUrl.searchParams.get('v') || 'dev') + '-al';
 const CACHE_PREFIX = 'damoon-portfolio';
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${SW_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${SW_VERSION}`;
@@ -11,10 +11,14 @@ const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/favicon.ico',
+  '/favicon.svg',
+  '/favicon-96.png',
+  '/apple-touch-icon.png',
   '/Damoon-d.jpg',
   '/Damoon-d.webp',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
+  '/pwa-192x192.png?v=al',
+  '/pwa-512x512.png?v=al',
   '/offline.html',
   '/llms.txt',
   '/llms-full.txt',
