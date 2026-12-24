@@ -9,7 +9,6 @@ const PEYDA_FONT_URL = ['localhost', '127.0.0.1', '[::1]'].includes(swUrl.hostna
 
 const APP_SHELL = [
   '/',
-  '/index.html',
   '/manifest.json',
   '/favicon.ico',
   '/favicon.svg',
@@ -20,13 +19,6 @@ const APP_SHELL = [
   '/pwa-192x192.png?v=al',
   '/pwa-512x512.png?v=al',
   '/offline.html',
-  '/llms.txt',
-  '/llms-full.txt',
-  '/ai-catalog.json',
-  '/dynamicData/profile.json',
-  '/dynamicData/projects.json',
-  '/dynamicData/experience.json',
-  '/dynamicData/skills.json',
   PEYDA_FONT_URL
 ];
 
@@ -87,7 +79,7 @@ const networkFirst = async (request, cacheName) => {
     if (cached) return cached;
 
     if (isNavigationRequest(request)) {
-      return (await caches.match('/offline.html')) || (await caches.match('/index.html'));
+      return (await caches.match('/offline.html')) || (await caches.match('/'));
     }
 
     throw error;
@@ -117,11 +109,39 @@ const staleWhileRevalidate = async (request, cacheName) => {
     return response;
   } catch (error) {
     if (isNavigationRequest(request)) {
-      return (await caches.match('/offline.html')) || (await caches.match('/index.html'));
+      return (await caches.match('/offline.html')) || (await caches.match('/'));
     }
     throw error;
   }
 };
+
+// Serve the exact public page on slow connections while refreshing it in the background.
+function publicPage(event) {
+  const request = event.request;
+  const cache = caches.open(RUNTIME_CACHE);
+  const saved = cache.then(async store =>
+    (await store.match(request)) || (await caches.match(request, { cacheName: STATIC_CACHE }))
+  ).catch(() => undefined);
+  const online = fetch(request, { cache: 'no-cache' });
+  event.waitUntil(online.then(response => {
+    if (!response.ok || response.redirected || !response.headers.get('content-type')?.includes('text/html') ||
+        /no-store|private/i.test(response.headers.get('cache-control') || '')) return;
+    const copy = response.clone();
+    return cache.then(store => store.put(request, copy));
+  }).catch(() => {}));
+
+  const fresh = online.then(async response =>
+    response.status >= 500 ? (await saved) || response : response
+  ).catch(async () => (await saved) || (await caches.match('/offline.html')) || Response.error());
+  const fallback = saved.then(async page => {
+    if (!page) return fresh;
+    const age = Date.now() - Date.parse(page.headers.get('date'));
+    if (age >= 0 && age < 60000) return page;
+    await new Promise(resolve => setTimeout(resolve, 450));
+    return page;
+  });
+  return Promise.race([fresh, fallback]);
+}
 
 self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
@@ -129,6 +149,11 @@ self.addEventListener('fetch', (event) => {
   if (!requestUrl.protocol.startsWith('http')) return;
 
   if (isNavigationRequest(event.request)) {
+    if (event.request.method === 'GET' && requestUrl.origin === self.location.origin &&
+        !requestUrl.search && requestUrl.pathname.endsWith('/') && event.request.cache !== 'reload') {
+      event.respondWith(publicPage(event));
+      return;
+    }
     event.respondWith(networkFirst(event.request, RUNTIME_CACHE));
     return;
   }
