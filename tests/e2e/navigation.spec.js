@@ -48,6 +48,10 @@ test('Social previews are unique and resolve to real images',async ({page,reques
   await expect(page.locator('.editorial-hero')).toBeVisible();
 });
 
+// Playwright routes cannot intercept requests taken over by a service worker.
+// Keep the mocked production hostname local across both consent reloads.
+test.describe('Isolated analytics', () => {
+test.use({serviceWorkers:'block'});
 test('Analytics requests require explicit consent and stop after revocation', async ({page,baseURL})=>{
   let hits=0;
   await page.route('https://static.cloudflareinsights.com/**',r=>{hits++;return r.fulfill({contentType:'text/javascript',body:'',headers:{'Access-Control-Allow-Origin':'*'}})});
@@ -70,4 +74,6 @@ test('Analytics requests require explicit consent and stop after revocation', as
   await expect(buttons).toContainText(['خاموش']);
   await expect(page.locator('#portfolio-beacon')).toHaveCount(0);
   expect(hits).toBe(1);
+});
+
 });
