@@ -3,7 +3,9 @@ const SW_VERSION = swUrl.searchParams.get('v') || 'dev';
 const CACHE_PREFIX = 'damoon-portfolio';
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${SW_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${SW_VERSION}`;
-const PEYDA_FONT_URL = 'https://portfolio-data.alirezalotfimoghaddam.ir/Fonts/PeydaWebVF.woff2';
+const PEYDA_FONT_URL = ['localhost', '127.0.0.1', '[::1]'].includes(swUrl.hostname)
+  ? '/fonts/PeydaWebVF.woff2'
+  : 'https://portfolio-data.alirezalotfimoghaddam.ir/Fonts/PeydaWebVF.woff2';
 
 const APP_SHELL = [
   '/',
