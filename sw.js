@@ -13,7 +13,7 @@ const APP_SHELL = [
   '/manifest.json',
   '/favicon.ico',
   '/favicon.svg',
-  '/favicon-96.png',
+  '/favicon-96.png?v=al',
   '/apple-touch-icon.png',
   '/Damoon-d.jpg',
   '/Damoon-d.webp',
