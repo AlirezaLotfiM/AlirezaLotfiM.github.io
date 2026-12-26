@@ -83,6 +83,7 @@ test('Analytics requests require explicit consent and stop after revocation', as
   await buttons.last().click();
   await expect(buttons).toContainText(['خاموش']);
   await expect(page.locator('#portfolio-beacon')).toHaveCount(0);
+  await page.unrouteAll({ behavior: "wait" });
   expect(hits).toBe(1);
 });
 

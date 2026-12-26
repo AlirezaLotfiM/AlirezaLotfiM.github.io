@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 
 const savedMute =
+  import.meta.env.MODE !== 'signature' &&
   typeof window !== 'undefined' && typeof localStorage !== 'undefined' && localStorage.getItem('sfx-muted') === 'true';
 const isMuted = ref(savedMute);
 

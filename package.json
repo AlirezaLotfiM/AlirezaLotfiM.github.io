@@ -1,11 +1,11 @@
 {
   "name": "alireza-site",
   "private": true,
-  "version": "4.1.1",
+  "version": "5.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-static-pages.mjs",
+    "build": "vite build && node scripts/generate-static-pages.mjs && vite build --config vite.signature.js --mode signature",
     "test:e2e": "playwright test",
     "preview": "vite preview --port 4173",
     "predeploy": "npm run build",

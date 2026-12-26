@@ -32,6 +32,15 @@ watch(processing, (active, _, cleanup) => {
         <span>{{ english ? (online ? 'Online' : 'Offline') : (online ? 'متصل' : 'آفلاین') }} · {{ digits(issued - called) }} {{ english ? 'waiting' : 'در صف' }}</span>
       </div>
     </div>
+    <div class="flow" :class="{ paused: !online }" aria-hidden="true">
+      <span>{{ english ? 'Kiosk' : 'کیوسک' }}</span>
+      <i :key="called" :class="{ running: processing }"></i>
+      <span>{{ english ? 'Counter' : 'باجه' }} · {{ digits(called) }}</span>
+    </div>
+    <p class="hint">{{ online
+      ? (processing ? (english ? 'Calling tickets in order…' : 'نوبت‌ها به‌ترتیب فراخوان می‌شوند…')
+        : (english ? 'Try disconnecting before taking a ticket.' : 'برای تست آفلاین، ارتباط را قطع کنید و نوبت بگیرید.'))
+      : (english ? 'Tickets stay here until you reconnect.' : 'نوبت‌ها تا اتصال دوباره در کیوسک می‌مانند.') }}</p>
     <button class="issue" @click="issued++">{{ english ? 'Take a ticket' : 'دریافت نوبت' }} <span aria-hidden="true">＋</span></button>
   </section>
 </template>
@@ -59,7 +68,7 @@ header button { font-size: .82rem; padding: 8px 0; text-decoration: underline do
   color: #142823;
   max-width: 235px;
   margin: 22px auto 28px;
-  transform: rotate(-5deg);
+  transform: rotate(-3deg);
   box-shadow: 5px 12px 20px #0004;
   border-radius: 5px;
   mask: radial-gradient(circle at 0 calc(100% - 46px), transparent 7px, black 8px),
@@ -83,4 +92,17 @@ header button { font-size: .82rem; padding: 8px 0; text-decoration: underline do
   .number { animation: print-ticket .32s ease-out; }
 }
 @keyframes print-ticket { from { opacity: 0; transform: translateY(-12px); } }
+
+.flow { display:flex; align-items:center; gap:12px; color:var(--mint); font-size:.84rem; font-weight:700; }
+.flow i { flex:1; position:relative; border-top:1px solid currentColor; }
+.flow i::after { content:''; position:absolute; inset-inline-start:0; top:-4px; background:currentColor; width:7px; height:7px; border-radius:50%; }
+.paused { color:#ffcb88; }
+.paused i { border-top-style:dashed; }
+.hint { color:#fff; min-height:3.1em; margin:5px 0 10px; font-size:.8rem; line-height:1.55; text-align:start; }
+@media(prefers-reduced-motion:no-preference) {
+  .running::after { animation:deliver 1.8s linear forwards; }
+  .stub { transition:transform .28s ease; }
+  .queue:focus-within .stub { transform:rotate(0); }
+}
+@keyframes deliver { to { inset-inline-start:calc(100% - 7px); } }
 </style>

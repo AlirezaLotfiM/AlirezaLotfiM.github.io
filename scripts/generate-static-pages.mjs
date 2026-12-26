@@ -461,3 +461,51 @@ await writeFile(path.join(legacyPlayer, "index.html"),
   '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/projects/lyra-music-player/"><a href="/projects/lyra-music-player/">Lyra</a>');
 
 console.log(`Generated ${sitemapEntries.length} crawlable portfolio routes.`);
+
+// Generate the portable image from the same artwork as the portfolio footer.
+const signatureHtml = await readFile(path.join(distDir, "index.html"), "utf8");
+const artwork = signatureHtml.match(/<svg class="damoon-svg"[\s\S]*?<\/svg>/)?.[0];
+if (!artwork) throw new Error("Missing signature artwork");
+const signatureSource = await readFile(path.join(projectRoot, "src/components/dashboard/DigitalSignature.vue"), "utf8");
+function palette(theme) {
+  const block = signatureSource.split(".damoon-sig-wrapper.is-" + theme + " {")[1]?.split("}")[0];
+  if (!block) throw new Error("Missing signature palette: " + theme);
+  return block;
+}
+const motion = `
+@media (prefers-reduced-motion:no-preference) {
+  mask path { animation: ink .3s ease-in-out backwards; }
+  #damoon-mask-loop path { animation-delay:.27s; }
+  #damoon-mask-amoon path { animation-delay:.54s; animation-duration:.78s; }
+  #damoon-mask-slash path { animation-delay:1.32s; }
+  .sig-dot { animation: dots .25s 1.5s backwards; }
+}
+@keyframes ink { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes dots { from { opacity:0 } to { opacity:1 } }`;
+for (const theme of ["auto", "dark", "light", "paper"]) {
+  const css = theme === "auto"
+    ? `:root{${palette("light")}} @media(prefers-color-scheme:dark){:root{${palette("dark")}}}`
+    : `:root{${palette(theme)}}`;
+  const svg = artwork.replace(/ data-v-[a-z0-9]+/g, "").replaceAll("<!---->", "")
+    .replace('aria-hidden="true"', 'role="img"')
+    .replace(/stroke-dasharray="[^"]+" stroke-dashoffset="[^"]+"/g, 'pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"')
+    .replace("<defs>", `<title>Damoon — Alireza Lotfi Moghaddam</title><style>${css}${motion}</style><defs>`);
+  await writeFile(path.join(distDir, theme === "auto" ? "signature.svg" : `signature-${theme}.svg`), svg);
+}
+
+const registry = JSON.parse(await readFile(path.join(projectRoot, 'src/data/signature-projects.json'), 'utf8'));
+const records = registry.map(({ name, origin }) => {
+  const url = new URL(origin);
+  if (url.protocol !== 'https:' || origin !== url.origin || url.port || !/^[a-z0-9.-]+$/.test(url.hostname)) {
+    throw new Error('Invalid project origin: ' + origin);
+  }
+  return { name: name.replaceAll('&','&amp;').replaceAll('<','&lt;'), origin, host: url.hostname };
+});
+const { registryPage } = await import('./registry-page.mjs');
+for (const en of [false, true]) {
+  for (const record of [null, ...records]) {
+    const dir = path.join(distDir, en ? 'en/verify' : 'verify', record?.host || '');
+    await mkdir(dir, {recursive:true});
+    await writeFile(path.join(dir, 'index.html'), registryPage(record, records, en));
+  }
+}

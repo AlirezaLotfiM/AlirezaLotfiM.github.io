@@ -1,4 +1,5 @@
 <script setup>
+import ProjectLink from './ProjectLink.vue';
 import { defineAsyncComponent, ref } from 'vue';
 const InteractiveMessageBroker = defineAsyncComponent(() => import('./InteractiveMessageBroker.vue'));
 const InteractiveHardwareBridge = defineAsyncComponent(() => import('./InteractiveHardwareBridge.vue'));
@@ -62,6 +63,7 @@ const work = [
         <p>{{ entry.copy }}</p>
         <details>
           <summary>Technical details</summary>
+          <ProjectLink english :slug="projects[i].slug" />
           <ProjectStack english :steps="projects[i].pipeline.map((s, j) => ({ ...s, node: entry.nodes[j] }))" />
           <TrainingGallery v-if="projects[i].slug === 'biodaroo-training-suite'" english />
           <a v-if="projects[i].slug === 'lyra-music-player'" href="/lyra/?lang=en">Explore and download Lyra ↗</a>
@@ -96,7 +98,7 @@ const work = [
 </template>
 
 <style scoped>
-.english { text-align: left; font-family: system-ui, sans-serif; overflow-wrap: anywhere; }
+.english { text-align: left; font-family: inherit; overflow-wrap: anywhere; }
 section { border-top: 1px solid var(--panel-border); padding: 32px 0; }
 section > button { border: 1px solid var(--panel-border); border-radius: 20px; padding: 9px 14px; margin: 0 6px 12px 0; font: inherit; font-size: .85rem; background: transparent; color: inherit; cursor: pointer; }
 section > button[aria-pressed=true] { border-color: var(--accent-ink); color: var(--accent-ink); }
@@ -122,4 +124,15 @@ article { border: 1px solid var(--panel-border); border-radius: 18px; padding: 2
 .summary { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
 summary { padding: 12px 0; }
 @media(max-width: 650px) { article { padding: 16px; } nav { gap: 6px 12px; } }
+
+article { scroll-margin-top:24px; border-radius:14px; transition:border-color .2s; }
+article:is(:target,:hover,:focus-within) { border-color:var(--accent-ink); }
+article > p { line-height:1.75; }
+h2::before { content:''; display:inline-block; width:24px; height:2px; background:var(--accent-ink); vertical-align:middle; margin-right:12px; }
+@media(min-width:850px) {
+  article { display:grid; grid-template-columns: 35% 1fr; gap:0 32px; padding:28px; }
+  article .summary { align-self:start; }
+  article > p { margin:0; }
+  article > details { grid-column:1/-1; margin-top:12px; }
+}
 </style>

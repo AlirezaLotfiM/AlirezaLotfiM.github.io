@@ -1,6 +1,6 @@
-# Alireza Lotfi Moghaddam — Personal Website & Engineering Portfolio (v4.1.1)
+# Alireza Lotfi Moghaddam — Personal Website & Engineering Portfolio (v5.0.0)
 
-[![Version](https://img.shields.io/badge/Version-4.1.1-blue?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/Version-5.0.0-blue?style=flat-square)](package.json)
 [![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-7.x-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![.NET](https://img.shields.io/badge/.NET-C%23-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -100,3 +100,17 @@ The optional Cloudflare beacon loads only after opt-in on alirz.ir. Visitors can
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+### Embedded signature
+
+Place this single element in the project footer.
+
+```html
+<iframe src="https://alirz.ir/signature/" title="Damoon" width="310" height="148" style="border:0;max-width:100%" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="origin"></iframe>
+```
+
+Append `?theme=paper&muted=true` to the URL for quiet paper mode. Other themes are light, dark and automatic (default). The previous signature.js tag loads this frame too, but runs its loader in the parent document.
+
+Use exact HTTPS origins in src/data/signature-projects.json. Add or remove a record and publish a fresh npm run build to update the widget and /verify/ pages. The project list is public. Nested frames are unsupported. Browser origin checks discourage reuse of the hosted widget. The public artwork can still be copied. Confirm the listed domain on alirz.ir itself.
+
+After building, open /signature-demo.html on the preview server to test the three themes.

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Damoon signature</title>
+<style>
+  body{margin:0;display:grid;place-items:center;min-height:100vh;font:13px/1.5 system-ui,sans-serif}
+  main{text-align:center;width:min(96vw,296px);color:#18212b;--panel:#fff;--line:#e1e6ea;--accent:#087354}
+  main.dark{color:#f3f5ff;--panel:#151a26;--line:#364058;--accent:#86f4ce}
+  main.paper{color:#39281e;--panel:#fffaf0;--line:#e5d5bf;--accent:#92400e}
+  .mono-font{font-family:ui-monospace,monospace}
+  .sig-stage-row,.damoon-sig-btn{max-width:100%}
+  .damoon-svg{min-width:0}
+  section{position:relative;padding:8px 26px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+  strong,a{color:var(--accent)}
+  a{font-weight:600;text-underline-offset:3px}
+  small{display:block;font-size:12px}
+  .close{position:absolute;right:2px;top:2px;padding:4px 8px;cursor:pointer;background:none;border:none;color:inherit;font-size:16px}
+</style>
+<body><main id="signature"></main><script defer src="/signature/widget.js"></script></body>
+</html>

@@ -1,9 +1,8 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
-import { useTheme } from '../../composables/useTheme';
 import { useAudioSynth } from '../../composables/useAudioSynth';
 
-const { isDark, isPaper, isLight } = useTheme();
+const props = defineProps({ theme: String, muted: Boolean });
 const { playClick, playPenStroke } = useAudioSynth();
 
 const wrapperRef = ref(null);
@@ -118,7 +117,7 @@ const triggerRewrite = ({ playSound = true, fromClick = false } = {}) => {
   isAnimating.value = true;
   hasDrawnOnce.value = true;
 
-  if (playSound) {
+  if (playSound && !props.muted) {
     if (fromClick) playClick();
     playPenStroke();
   }
@@ -257,9 +256,9 @@ onUnmounted(() => {
     class="damoon-sig-wrapper"
     dir="ltr"
     :class="{
-      'is-dark': isDark,
-      'is-paper': isPaper,
-      'is-light': isLight,
+      'is-dark': theme === 'dark',
+      'is-paper': theme === 'paper',
+      'is-light': theme === 'light',
       'is-animating': isAnimating,
       'is-shimmering': isShimmering,
       'has-drawn': hasDrawnOnce,

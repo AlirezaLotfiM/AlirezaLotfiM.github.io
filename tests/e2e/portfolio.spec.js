@@ -111,3 +111,24 @@ test('Lyra product page, portrait zoom, training gallery & mobile header height'
   const lyraOg = await page.locator('meta[property="og:image"]').getAttribute('content');
   expect(lyraOg).toContain('/projects/lyra/share.jpg');
 });
+
+test('Project links reopen the selected work in both languages', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async text => { window.copiedUrl = text; } }
+    });
+  });
+  for (const english of [false, true]) {
+    await page.goto(english ? '/en/' : '/');
+    const card = page.locator(english ? '#en-legacy-queue-systems' : '#project-legacy-queue-systems');
+    await card.locator(english ? 'summary' : '.work-toggle-btn').first().click();
+    await card.locator('.permalink').click();
+    await expect(card.locator('.permalink')).toContainText('✓');
+    const url = await page.evaluate(() => window.copiedUrl);
+    expect(new URL(url).pathname + new URL(url).hash).toBe(english ? '/en/#en-legacy-queue-systems' : '/projects/legacy-queue-systems/');
+    await page.goto('about:blank');
+    await page.goto(url);
+    await expect(english ? card : card.locator('.work-dossier')).toBeVisible();
+    await expect(card).toBeInViewport();
+  }
+});

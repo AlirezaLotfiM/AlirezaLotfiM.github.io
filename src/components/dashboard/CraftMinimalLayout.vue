@@ -1,4 +1,5 @@
 <script setup>
+import ProjectLink from './ProjectLink.vue';
 import ProjectCover from './ProjectCover.vue';
 import ProfileDetails from './ProfileDetails.vue';
 import ContactSection from './ContactSection.vue';
@@ -101,14 +102,12 @@ const syncFromRoute = (nextRoute, isInitial = false) => {
     if (exists) {
       activeProjectDossier.value = nextRoute.slug;
       nextTick(() => {
-        setTimeout(() => {
-          const id = (english.value ? 'en-' : 'project-') + nextRoute.slug;
-          if (english.value) {
-            const details = document.getElementById(id)?.querySelector('details');
-            if (details) details.open = true;
-          }
-          scrollToElementById(id, !isInitial);
-        }, 80);
+        const id = (english.value ? 'en-' : 'project-') + nextRoute.slug;
+        if (english.value) {
+          const details = document.getElementById(id)?.querySelector('details');
+          if (details) details.open = true;
+        }
+        scrollToElementById(id, !isInitial);
       });
     }
     return;
@@ -326,7 +325,7 @@ async function openCareerProject(id) {
           <p class="hero-subtext">For over five years, I’ve built software for banks and businesses, from branch queue systems to donor verification and online training.</p>
         </template>
         <template v-else>
-          <div class="specialty">مهندس نرم‌افزار .NET　/　بک‌اند و سیستم‌های بلادرنگ</div>
+          <div class="specialty">مهندس نرم‌افزار <bdi dir="ltr">.NET</bdi> · بک‌اند و سیستم‌های بلادرنگ</div>
           <h1 class="hero-statement">سیستم‌هایی می‌سازم که<br><em>باید همیشه کار کنند.</em></h1>
           <p class="hero-subtext">{{ profile.heroSubtext }}</p>
         </template>
@@ -336,7 +335,7 @@ async function openCareerProject(id) {
           <a :href="english ? '#en-sec-connect' : '#sec-connect'" @click.prevent="scrollToSection(english ? 'en-sec-connect' : 'sec-connect')">{{ english ? 'Contact' : 'ارتباط' }}</a>
         </div>
       </div>
-      <QueueTicket :english="english" />
+      <QueueTicket id="queue-demo" :english="english" />
     </section>
     <EnglishPortfolio v-if="english" :projects="flagshipProjects" />
     <div v-if="!english" class="persian-content" dir="rtl">
@@ -409,6 +408,7 @@ async function openCareerProject(id) {
           <Transition name="expand-dossier">
             <div v-if="activeProjectDossier === item.slug" class="work-dossier">
               <div class="dossier-capsule">
+              <ProjectLink :slug="item.slug" />
                 <div class="dossier-capsule-header">
                   <span class="capsule-title">جزئیات فنی و ساختار سیستم</span>
                   <span class="capsule-period mono-font">{{ item.period }}</span>
@@ -574,7 +574,7 @@ async function openCareerProject(id) {
         </template>
       </nav>
       <div class="colophon-signature-row">
-        <DigitalSignature />
+        <DigitalSignature :theme="isDark ? 'dark' : isPaper ? 'paper' : 'light'" />
       </div>
       <div class="colophon-bottom">
         <span class="colophon-copy mono-font">
@@ -916,7 +916,7 @@ async function openCareerProject(id) {
 .is-dark .editorial-hero { --ink: #89f4c4; }
 .is-paper .editorial-hero { --ink: #984020; }
 .specialty { color: var(--ink); font-size: .88rem; font-weight: 700; margin-bottom: 16px; }
-.craft-container[dir=ltr] { font-family: system-ui, sans-serif; }
+.craft-container[dir=ltr] { font-family: 'Inter Portfolio', system-ui, sans-serif; }
 [dir=ltr] .editorial-hero { text-align: left; }
 [dir=ltr] .hero-statement { font-size: clamp(2rem,4.2vw,3.55rem); line-height: 1.09; letter-spacing: -.05em; }
 [dir=ltr] .hero-subtext { line-height: 1.65; text-align: left; }
@@ -1596,4 +1596,37 @@ async function openCareerProject(id) {
   .toc-rail-track { gap:0; }
   .toc-node-btn { padding:0; }
 }
+
+@font-face {
+  font-family:'Inter Portfolio';
+  src:url('@fontsource-variable/inter/files/inter-latin-standard-normal.woff2') format('woff2');
+  font-weight:100 900;
+  font-display:swap;
+}
+.specialty, .section-title { display:flex; align-items:center; gap:.45em; }
+.specialty::before, .section-title::before { content:''; width:1.55rem; height:2px; background:var(--accent-ink); flex:none; }
+.hero-subtext { max-width:52ch; text-wrap:pretty; }
+.hero-links > * { min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:12px; }
+.editorial-works-stream { gap:12px; }
+.work-row { border-radius:14px; scroll-margin-block-start:24px; }
+@media(min-width:950px) {
+  .hero-statement { font-size:clamp(2.8rem,4.6vw,3.55rem); line-height:1.38; }
+  [dir=ltr] .hero-statement { font-size:clamp(2.75rem,4.45vw,3.8rem); }
+  .editorial-hero { padding-block:46px; }
+  .work-row { padding:26px 28px; }
+}
+@media(max-width:600px) {
+  .specialty { display:block; font-size:.8rem; }
+  .specialty::before { display:none; }
+  .hero-statement { font-size:clamp(1.6rem,7.8vw,2.4rem); margin-bottom:12px; }
+  .hero-links { display:grid; grid-template-columns:auto auto auto; }
+  .hero-links > * { padding-inline:4px; }
+  .section-title::before { width:1rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .hero-links > *, .work-row { transition:transform .2s ease, background .2s, border-color .2s; }
+  .hero-links > *:hover { transform:translateY(-2px); }
+  .work-dossier { animation:reveal .24s ease-out; }
+}
+@keyframes reveal { from { opacity:0; transform:translateY(6px); } }
 </style>
